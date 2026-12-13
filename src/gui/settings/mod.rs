@@ -236,7 +236,14 @@ pub(super) fn centered_control<'a>(
 where
     Message: 'a + Clone,
 {
-    labeled_control_aligned(label, description, theme, widget, enabled, Alignment::Center)
+    labeled_control_aligned(
+        label,
+        description,
+        theme,
+        widget,
+        enabled,
+        Alignment::Center,
+    )
 }
 
 pub(super) fn described_control<'a, Message>(

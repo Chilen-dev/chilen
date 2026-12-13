@@ -55,6 +55,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Install alsa
+        run: |
+          sudo apt-get update -y
+          sudo apt install -y "${{ env.DEPS_APT }}"
+
       - name: Update Rust
         run: rustup update stable && rustup default stable
 
