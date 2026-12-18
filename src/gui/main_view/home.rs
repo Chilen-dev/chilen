@@ -178,7 +178,7 @@ fn library_item_card<'a>(state: &'a Chilen, item: LibraryItem) -> Element<'a, Me
         ..card::Style::elevated(&state.theme)
     };
     card(style, column![cover, bottom])
-        .interaction(card::Interaction::Press(Action::Direct(on_press)))
+        .interaction(card::Interaction::Press(Some(Action::Direct(on_press))))
         .padding(0.0)
         .width(cover_size)
         .into()
@@ -240,7 +240,7 @@ fn card_item<'a>(
         ..card::Style::elevated(theme)
     };
     card(style, content)
-        .interaction(card::Interaction::Press(Action::Direct(on_press)))
+        .interaction(card::Interaction::Press(Some(Action::Direct(on_press))))
         .width(Length::Fill)
         .into()
 }

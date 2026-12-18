@@ -38,6 +38,17 @@ static DATA_DIR: LazyLock<Arc<RwLock<Option<PathBuf>>>> =
     LazyLock::new(|| Arc::new(RwLock::new(None)));
 static CACHE_DIR: LazyLock<Arc<RwLock<Option<PathBuf>>>> =
     LazyLock::new(|| Arc::new(RwLock::new(None)));
+static WRITER: LazyLock<Arc<RwLock<Option<bg_atomic_writer::AtomicWriter>>>> =
+    LazyLock::new(|| Arc::new(RwLock::new(None)));
+
+/// A cheap clone of the process-wide background writer handle.
+fn writer() -> Result<bg_atomic_writer::AtomicWriter, String> {
+    WRITER
+        .read()
+        .unwrap()
+        .clone()
+        .ok_or_else(|| "The background writer is not initialized".to_string())
+}
 
 fn handle_event(event: chilen_backend::Event) {
     while !gui::event_sender_initialized() {
@@ -73,12 +84,6 @@ fn cache_dir() -> PathBuf {
 }
 
 fn main() {
-    // Keep the whole process on one glibc arena so freed pages can be returned; must run before any thread spawns.
-    #[cfg(all(target_os = "linux", target_env = "gnu"))]
-    unsafe {
-        libc::mallopt(libc::M_ARENA_MAX, 1)
-    };
-
     let args = parse_args();
 
     #[cfg(feature = "dev-opts")]
@@ -98,6 +103,14 @@ fn main() {
     #[cfg(not(feature = "dev-opts"))]
     let cache_dir = cache_dir();
     *CACHE_DIR.write().unwrap() = Some(cache_dir.clone());
+
+    match bg_atomic_writer::AtomicWriter::try_new() {
+        Ok(writer) => *WRITER.write().unwrap() = Some(writer),
+        Err(e) => {
+            error!("Could not start the background writer: {e}");
+            exit(1);
+        }
+    }
 
     let settings = Settings::load().unwrap_or_default();
     #[cfg(feature = "dev-opts")]
@@ -168,7 +181,14 @@ fn main() {
         }
     };
 
-    match gui::start(settings, backend.clone()) {
+    let gui_result = gui::start(settings, backend.clone());
+    if let Some(writer) = WRITER.read().unwrap().as_ref()
+        && let Err(e) = writer.flush()
+    {
+        error!("Could not flush the app state writes: {e}");
+    }
+
+    match gui_result {
         Ok(_) => {
             info!("Main window closed, shutting down");
             match Arc::try_unwrap(backend) {

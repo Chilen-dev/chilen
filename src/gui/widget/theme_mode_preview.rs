@@ -158,12 +158,7 @@ where
 
         iced_m3::widget::card(gui::settings::card_style(value.theme), content)
             .width(Length::Fill)
-            .interaction(
-                value
-                    .on_press
-                    .map(|on_press| Interaction::Press(on_press))
-                    .unwrap_or(Interaction::Disabled),
-            )
+            .interaction(Interaction::Press(value.on_press))
             .padding(Padding::from(padding))
             .into()
     }

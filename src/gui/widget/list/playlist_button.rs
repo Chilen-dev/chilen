@@ -260,7 +260,7 @@ where
 
         card(card_style(&value.state.theme), content)
             .padding(Padding::new(BUTTON_PADDING))
-            .interaction(card::Interaction::Press(Action::Direct(value.press)))
+            .interaction(card::Interaction::Press(Some(Action::Direct(value.press))))
             .into()
     }
 }

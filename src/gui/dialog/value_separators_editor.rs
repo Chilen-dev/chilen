@@ -37,7 +37,7 @@ pub fn view<'a>(
                   message: ToggleSeparator|
      -> Element<'a, event_loop::Message> {
         row![
-            switch(&state.theme, toggled).on_toggle(message.into()),
+            switch(switch::Style::new(&state.theme), toggled).on_toggle(message.into()),
             iced_widget::text(label)
                 .size(font::SIZE_REGULAR)
                 .color(state.theme.on_surface())

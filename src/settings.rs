@@ -1,10 +1,4 @@
-use std::{
-    fs::{File, read_to_string},
-    io::{ErrorKind, Write},
-    path::PathBuf,
-    sync::LazyLock,
-    time::Duration,
-};
+use std::{fs::read_to_string, io::ErrorKind, path::PathBuf, sync::LazyLock, time::Duration};
 
 use chilen_backend::music_lib::covers::{self, CoverResolution};
 use dirs::home_dir;
@@ -296,20 +290,16 @@ impl From<StoredSettings> for Settings {
 impl Settings {
     fn save(self) -> Result<(), String> {
         let settings: StoredSettings = self.into();
-        let data = match serde_json::to_string_pretty(&settings) {
-            Ok(data) => data,
+        let bytes = match serde_json::to_string_pretty(&settings) {
+            Ok(data) => data.into_bytes(),
             Err(e) => return Err(e.to_string()),
         };
 
-        let mut handle = match File::create(SETTINGS_FILE.clone()) {
-            Ok(handle) => handle,
-            Err(e) => return Err(e.to_string()),
-        };
-
-        if let Err(e) = handle.write_all(data.as_bytes()) {
-            return Err(e.to_string());
-        }
-
+        let writer = crate::writer()?;
+        writer.schedule_write(bg_atomic_writer::SaveJob {
+            path: SETTINGS_FILE.clone(),
+            bytes,
+        });
         Ok(())
     }
 

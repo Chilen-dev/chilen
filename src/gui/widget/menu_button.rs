@@ -1,4 +1,4 @@
-use iced::{Element, Pixels, border::Radius};
+use iced::{Element, Pixels, alignment::Horizontal, border::Radius};
 use iced_core::text::IntoFragment;
 use iced_m3::{
     style::StateLayer,
@@ -100,7 +100,9 @@ where
         .on_press_maybe(value.toggle_menu.clone());
 
         iced_m3::widget::advanced::menu_overlay(button, value.surface, value.menu_opened)
-            .placement(Placement::BottomRight {
+            .capture_all_scroll(true)
+            .placement(Placement::Bottom {
+                alignment: Horizontal::Right,
                 padding: Pixels(SPACING_SMALLER),
             })
             .on_press(move |properties| {

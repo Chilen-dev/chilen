@@ -51,7 +51,7 @@ pub enum LoadingState {
 static WINDOW_MODE: LazyLock<Arc<RwLock<Option<window::Mode>>>> =
     LazyLock::new(|| Arc::new(RwLock::new(None)));
 
-static EVENT_SENDER: LazyLock<Arc<RwLock<Option<mpsc::Sender<Event>>>>> =
+static EVENT_SENDER: LazyLock<Arc<RwLock<Option<mpsc::UnboundedSender<Event>>>>> =
     LazyLock::new(|| Arc::new(RwLock::new(None)));
 
 const SPACING_SMALLER: f32 = 8.0;
@@ -80,7 +80,7 @@ pub(super) fn event_sender_initialized() -> bool {
 pub(super) fn send_event(event: Event) {
     match EVENT_SENDER.write().unwrap().as_mut() {
         Some(sender) => {
-            if let Err(e) = sender.try_send(event) {
+            if let Err(e) = sender.unbounded_send(event) {
                 error!("Could not send the event: {e}");
             }
         }

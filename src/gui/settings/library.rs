@@ -218,9 +218,9 @@ fn value_separators<'a>(
     Element<'a, event_loop::Message>,
 ) {
     (
-        Interaction::Press(Action::Direct(
+        Interaction::Press(Some(Action::Direct(
             dialog::Message::ShowValueSeparatorsEditor.into(),
-        )),
+        ))),
         label_with_description(
             "Multi-value separators",
             "Configure characters that denote multiple tag values",

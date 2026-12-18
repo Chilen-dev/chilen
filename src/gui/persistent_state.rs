@@ -1,7 +1,7 @@
 use std::{
     collections::{HashMap, HashSet},
-    fs::{File, read_to_string},
-    io::{ErrorKind, Write},
+    fs::read_to_string,
+    io::ErrorKind,
     path::PathBuf,
     sync::LazyLock,
     time::SystemTime,
@@ -235,20 +235,18 @@ impl State {
 
     pub(super) fn save(self) -> Result<(), String> {
         let state: StoredState = self.into();
-        let data = match serde_json::to_string_pretty(&state) {
-            Ok(data) => data,
+        let bytes = match serde_json::to_string_pretty(&state) {
+            Ok(data) => data.into_bytes(),
             Err(e) => return Err(e.to_string()),
         };
 
-        let mut handle = match File::create(STATE_FILE.clone()) {
-            Ok(handle) => handle,
-            Err(e) => return Err(e.to_string()),
-        };
-
-        if let Err(e) = handle.write_all(data.as_bytes()) {
-            return Err(e.to_string());
-        }
-
+        // Queued to the background writer: the replacement lands atomically, off this
+        // thread, and is skipped entirely when the bytes are unchanged.
+        let writer = crate::writer()?;
+        writer.schedule_write(bg_atomic_writer::SaveJob {
+            path: STATE_FILE.clone(),
+            bytes,
+        });
         Ok(())
     }
 

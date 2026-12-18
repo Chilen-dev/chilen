@@ -89,7 +89,7 @@ impl From<main_view::Message> for Message {
 
 fn backend_events_worker() -> impl Stream<Item = Event> {
     stream::channel(128, async |mut out| {
-        let (sender, mut receiver) = mpsc::channel(128);
+        let (sender, mut receiver) = mpsc::unbounded();
         *EVENT_SENDER.write().unwrap() = Some(sender);
 
         loop {

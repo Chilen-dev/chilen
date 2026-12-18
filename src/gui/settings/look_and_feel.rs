@@ -73,13 +73,14 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
 
     let toggle_message: event_loop::Message = Message::ToggleAutoTheme.into();
 
+    let switch_style = switch::Style::new(&state.theme);
     let auto_switch = (
-        Interaction::Press(Action::Direct(toggle_message.clone())),
+        Interaction::Press(Some(Action::Direct(toggle_message.clone()))),
         labeled_control(
             "Automatic theme",
             "Follow your system's light or dark mode preference.",
             &state.theme,
-            switch(&state.theme, state.settings.appearance.theme_auto_mode)
+            switch(switch_style, state.settings.appearance.theme_auto_mode)
                 .on_toggle(toggle_message),
             true,
         ),
@@ -87,12 +88,12 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
 
     let toggle_message: event_loop::Message = Message::ToggleVibrantWidgets.into();
     let vibrant_widgets_switch = (
-        Interaction::Press(Action::Direct(toggle_message.clone())),
+        Interaction::Press(Some(Action::Direct(toggle_message.clone()))),
         labeled_control(
             "Vibrant widgets",
             "Give the widgets a new fresh look!",
             &state.theme,
-            switch(&state.theme, state.settings.appearance.vibrant_widgets)
+            switch(switch_style, state.settings.appearance.vibrant_widgets)
                 .on_toggle(toggle_message),
             true,
         ),

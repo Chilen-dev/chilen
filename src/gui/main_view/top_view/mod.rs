@@ -6,7 +6,7 @@ mod playlist;
 use std::sync::Arc;
 
 use chilen_backend::music_lib::{Album, Artist, Genre, Playlist};
-use iced::{Element, Length, Pixels, Task};
+use iced::{Element, Length, Pixels, Task, alignment::Horizontal};
 use iced_core::text::IntoFragment;
 use iced_m3::{
     theme::{Accent, ColorScheme},
@@ -165,7 +165,9 @@ fn horizontal_buttons<'a>(
                         },
                         state.main_view.top_view.main_menu_opened,
                     )
-                    .placement(menu_overlay::Placement::BottomRight {
+                    .capture_all_scroll(true)
+                    .placement(menu_overlay::Placement::Bottom {
+                        alignment: Horizontal::Right,
                         padding: Pixels(SPACING_SMALLER),
                     })
                     .on_press(|p| {

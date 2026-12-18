@@ -51,12 +51,14 @@ fn playlist_choice<'a>(
     )
     .padding(BUTTON_PADDING)
     .width(Length::Fill)
-    .interaction(card::Interaction::Press(iced_m3::widget::Action::Direct(
-        library::Message::AddTracksToPlaylist {
-            tracks,
-            playlist: playlist.clone(),
-        }
-        .into(),
+    .interaction(card::Interaction::Press(Some(
+        iced_m3::widget::Action::Direct(
+            library::Message::AddTracksToPlaylist {
+                tracks,
+                playlist: playlist.clone(),
+            }
+            .into(),
+        ),
     )))
     .into()
 }

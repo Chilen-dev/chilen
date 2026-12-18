@@ -68,13 +68,16 @@ fn lyrics_errors_card<'a>(
     Element<'a, event_loop::Message>,
 ) {
     (
-        Interaction::Press(Action::Direct(Message::ToggleShowLyricsErrors.into())),
+        Interaction::Press(Some(Action::Direct(Message::ToggleShowLyricsErrors.into()))),
         labeled_control(
             "Show lyrics errors",
             "Whether Chilen should show an error toast when the lyrics of the current song fail to parse.",
             &state.theme,
-            switch(&state.theme, state.settings.playback.show_lyrics_errors)
-                .on_toggle(Message::ToggleShowLyricsErrors.into()),
+            switch(
+                switch::Style::new(&state.theme),
+                state.settings.playback.show_lyrics_errors,
+            )
+            .on_toggle(Message::ToggleShowLyricsErrors.into()),
             true,
         ),
     )
@@ -87,13 +90,13 @@ fn rewind_threshold_card<'a>(
     Element<'a, event_loop::Message>,
 ) {
     (
-        Interaction::Press(Action::Direct(Message::ToggleRewindThreshold.into())),
+        Interaction::Press(Some(Action::Direct(Message::ToggleRewindThreshold.into()))),
         labeled_control(
             "Rewind threshold",
             "When enabled, skipping backwards rewinds the current track to its start if it has been playing for longer than the threshold below, instead of going to the previous track.",
             &state.theme,
             switch(
-                &state.theme,
+                switch::Style::new(&state.theme),
                 state.settings.playback.rewind_threshold_enabled,
             )
             .on_toggle(Message::ToggleRewindThreshold.into()),
@@ -113,7 +116,7 @@ fn rewind_threshold_slider_card<'a>(
     let interaction = if enabled {
         Interaction::NonInteractive
     } else {
-        Interaction::Disabled
+        Interaction::Press(None)
     };
 
     let stored = state.settings.playback.rewind_threshold;

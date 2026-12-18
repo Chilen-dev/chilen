@@ -280,9 +280,9 @@ where
         .spacing(SPACING_SMALL);
 
         card(card_style(&value.state.theme), content)
-            .interaction(card::Interaction::Press(Action::Direct(
+            .interaction(card::Interaction::Press(Some(Action::Direct(
                 value.messages.press,
-            )))
+            ))))
             .padding(BUTTON_PADDING)
             .into()
     }
