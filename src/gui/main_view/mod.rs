@@ -26,7 +26,7 @@ use iced_m3::{
         spacer,
     },
 };
-use iced_widget::{center, column, container, opaque, row, space, stack};
+use iced_widget::{center, column, container, opaque, row, stack};
 use log::trace;
 
 use crate::{
@@ -340,40 +340,13 @@ pub fn view<'a>(state: &'a Chilen, compact: bool) -> Element<'a, event_loop::Mes
     let main_content = {
         let content = match state.main_view.nav_stack.top() {
             View::Top(top) => top_view::view(state, top),
-            // FIX: This is a WORKAROUND.
-            // The `Scrollable` widget doesn't correctly manage its state which makes multiple
-            //  in the same state tree share a state.
-            //
-            // There is a PR in iced that resolves this: https://github.com/iced-rs/iced/pull/3347
             View::Tab(tab) => match tab {
                 NavTab::Home => home::view(state),
-                NavTab::Playlists => stack![playlists::view(state)].into(),
-                NavTab::Tracks => stack![
-                    space().width(Length::Fill).height(Length::Fill),
-                    tracks::view(state)
-                ]
-                .into(),
-                NavTab::Albums => stack![
-                    space().width(Length::Fill).height(Length::Fill),
-                    space().width(Length::Fill).height(Length::Fill),
-                    albums::view(state)
-                ]
-                .into(),
-                NavTab::Artists => stack![
-                    space().width(Length::Fill).height(Length::Fill),
-                    space().width(Length::Fill).height(Length::Fill),
-                    space().width(Length::Fill).height(Length::Fill),
-                    artists::view(state)
-                ]
-                .into(),
-                NavTab::Genres => stack![
-                    space().width(Length::Fill).height(Length::Fill),
-                    space().width(Length::Fill).height(Length::Fill),
-                    space().width(Length::Fill).height(Length::Fill),
-                    space().width(Length::Fill).height(Length::Fill),
-                    genres::view(state)
-                ]
-                .into(),
+                NavTab::Playlists => playlists::view(state),
+                NavTab::Tracks => tracks::view(state),
+                NavTab::Albums => albums::view(state),
+                NavTab::Artists => artists::view(state),
+                NavTab::Genres => genres::view(state),
                 NavTab::Favorites => favorites::view(state),
             },
         };

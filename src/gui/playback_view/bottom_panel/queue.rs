@@ -3,7 +3,7 @@ use chilen_widget::virtual_list::VirtualList;
 use iced::Element;
 use iced_core::text::IntoFragment;
 use iced_m3::{theme::ColorScheme, widget::shapes};
-use iced_widget::{center, column, container, space, stack};
+use iced_widget::{center, column, container, space};
 
 use crate::gui::{
     Chilen, SPACING_SMALL, dialog,
@@ -67,16 +67,18 @@ pub(super) fn view<'a>(state: &'a Chilen, additional_padding: f32) -> Element<'a
             }),
             delegate_height: BUTTON_HEIGHT,
             visibilities: &state.playback_view.visible_tracks,
+            key: (),
             list: Box::new(|buttons| column(buttons).spacing(SPACING_SMALL).into()),
             on_show: Box::new(|i| playback_view::Message::TrackButtonPoppedIn(i).into()),
             on_hide: Box::new(|i| playback_view::Message::TrackButtonPoppedOut(i).into()),
         }
         .into();
 
-        // FIX: The `stack` works around the state management issue in `scrollable`
-        container(stack![iced_widget::scrollable(track_buttons).style(
-            |_, status| iced_m3::style::scrollable(status, &state.theme)
-        )])
+        container(
+            crate::gui::widget::temporary::scrollable(track_buttons)
+                .style(|_, status| iced_m3::style::scrollable(status, &state.theme))
+                .id("queue"),
+        )
         .padding(additional_padding)
         .into()
     } else {

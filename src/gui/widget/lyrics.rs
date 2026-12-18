@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use crate::gui::widget::temporary::scrollable;
 use chilen_backend::music_lib::{
     Lyrics::{self},
     LyricsAccess, SyncedLyrics,
@@ -7,7 +8,7 @@ use chilen_backend::music_lib::{
 use iced::{Alignment, Element, Length, padding};
 use iced_core::text::{IntoFragment, LineHeight};
 use iced_m3::{style::Elevation, theme::ColorScheme, widget::shapes};
-use iced_widget::{center, column, container, mouse_area, row, scrollable, text};
+use iced_widget::{center, column, container, mouse_area, row, text};
 
 use crate::gui::{
     ROUNDING_REGULAR, SPACING_REGULAR, SPACING_SMALL,
@@ -87,7 +88,8 @@ pub fn view<'a, Message: 'a + Clone>(
                     player_position,
                     on_segment_pressed,
                 ))
-                .style(|_, status| iced_m3::style::scrollable(status, theme)),
+                .style(|_, status| iced_m3::style::scrollable(status, theme))
+                .id("lyrics-synced"),
             )
             .padding(lyrics_padding)
             .into(),
@@ -102,6 +104,7 @@ pub fn view<'a, Message: 'a + Clone>(
                 let scroll = container(
                     scrollable(lyrics)
                         .style(|_, status| iced_m3::style::scrollable(status, theme))
+                        .id("lyrics-plain")
                         .height(Length::Fill)
                         .width(Length::Fill),
                 )

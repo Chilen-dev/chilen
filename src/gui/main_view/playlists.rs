@@ -120,16 +120,21 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
                 }),
                 delegate_height: BUTTON_HEIGHT,
                 visibilities: state.main_view.visible.as_deref().unwrap_or(&[]),
+                key: state.main_view.nav_stack.tab,
                 list: Box::new(|content| column(content).spacing(BUTTON_SPACING).into()),
                 on_show: Box::new(|i| main_view::Message::ButtonPoppedIn(i).into()),
                 on_hide: Box::new(|i| main_view::Message::ButtonPoppedOut(i).into()),
             };
 
         stack![
-            iced_widget::scrollable(column![content, space().height(*TOOLBAR_OFFSET)])
-                .width(Length::Fill)
-                .height(Length::Fill)
-                .style(|_, status| iced_m3::style::scrollable(status, &state.theme)),
+            crate::gui::widget::temporary::scrollable(column![
+                content,
+                space().height(*TOOLBAR_OFFSET)
+            ])
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .style(|_, status| iced_m3::style::scrollable(status, &state.theme))
+            .id("tab-playlists"),
             fab
         ]
         .into()

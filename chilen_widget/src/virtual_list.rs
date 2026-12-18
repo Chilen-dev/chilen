@@ -6,7 +6,7 @@ pub type ListWidget<'a, Message, Theme, Renderer> = Box<
         + 'a,
 >;
 
-pub struct VirtualList<'a, Model, I, Message, Theme, Renderer>
+pub struct VirtualList<'a, K, Model, I, Message, Theme, Renderer>
 where
     I: IntoIterator<Item = Model>,
 {
@@ -14,21 +14,30 @@ where
     pub delegate: Box<dyn Fn(Model) -> Element<'a, Message, Theme, Renderer> + 'a>,
     pub delegate_height: f32,
     pub visibilities: &'a [bool],
+    /// Continuity key forwarded to every row's `sensor`.
+    ///
+    /// Change it whenever `visibilities` is reset from scratch (e.g. on a tab
+    /// switch): a sensor only re-notifies `on_show` after a hide/show
+    /// transition or a key change, so reusing one key across lists would leave
+    /// already-popped-in sensors silent and the freshly reset list blank until
+    /// its rows are scrolled out of view and back in.
+    pub key: K,
     pub list: ListWidget<'a, Message, Theme, Renderer>,
     pub on_show: Box<dyn Fn(usize) -> Message + 'a>,
     pub on_hide: Box<dyn Fn(usize) -> Message + 'a>,
 }
 
-impl<'a, Model, I, Message, Theme, Renderer>
-    From<VirtualList<'a, Model, I, Message, Theme, Renderer>>
+impl<'a, K, Model, I, Message, Theme, Renderer>
+    From<VirtualList<'a, K, Model, I, Message, Theme, Renderer>>
     for Element<'a, Message, Theme, Renderer>
 where
     I: IntoIterator<Item = Model>,
+    K: Clone + PartialEq + 'static,
     Message: 'a + Clone,
     Theme: 'a,
     Renderer: 'a + iced::advanced::Renderer,
 {
-    fn from(value: VirtualList<'a, Model, I, Message, Theme, Renderer>) -> Self {
+    fn from(value: VirtualList<'a, K, Model, I, Message, Theme, Renderer>) -> Self {
         let delegates: Vec<_> = value
             .model
             .into_iter()
@@ -41,6 +50,7 @@ where
                     false => space().height(value.delegate_height).into(),
                 };
                 sensor(content)
+                    .key(value.key.clone())
                     .on_show(move |_| on_show.clone())
                     .on_hide(on_hide)
                     .into()

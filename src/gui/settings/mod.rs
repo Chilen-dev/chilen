@@ -5,6 +5,7 @@ mod playback;
 
 use std::sync::LazyLock;
 
+use crate::gui::widget::temporary::scrollable;
 use iced::{Alignment, Border, Element, Length, Pixels, Task, color, padding};
 use iced_core::text::{IntoFragment, LineHeight::Absolute};
 use iced_m3::{
@@ -25,7 +26,7 @@ use iced_m3::{
         spacer,
     },
 };
-use iced_widget::{center, column, container, opaque, row, scrollable, space, stack, text};
+use iced_widget::{center, column, container, opaque, row, space, stack, text};
 
 use crate::gui::{
     Chilen, GOTH_CORNER_ROUNDING, ROUNDING_LARGE, ROUNDING_REGULAR, SPACING_REGULAR, SPACING_SMALL,
@@ -468,7 +469,8 @@ pub(super) fn view<'a>(state: &'a Chilen) -> Option<Element<'a, event_loop::Mess
             container(
                 stack![
                     scrollable(column![screen.view(state), space().height(56)])
-                        .style(|_, status| iced_m3::style::scrollable(status, &state.theme)),
+                        .style(|_, status| iced_m3::style::scrollable(status, &state.theme))
+                        .id("settings-screen"),
                     container(close_button)
                         .padding(iced_m3::widget::fab::EDGE_SPACING - content_padding)
                         .align_right(Length::Fill)

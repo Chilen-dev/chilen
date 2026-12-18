@@ -1,3 +1,4 @@
+use crate::gui::widget::temporary::{Direction, Scrollbar};
 use chilen_widget::theme_preview::ThemePreview;
 use iced::{Element, Length, Task};
 use iced_m3::{
@@ -7,11 +8,7 @@ use iced_m3::{
     },
     widget::{Action, card::Interaction, switch},
 };
-use iced_widget::{
-    column, mouse_area, row,
-    scrollable::{Direction, Scrollbar},
-    space, text,
-};
+use iced_widget::{column, mouse_area, row, space, text};
 
 use crate::gui::{
     self, Chilen, SPACING_REGULAR, event_loop,
@@ -112,9 +109,10 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
                     .size(font::SIZE_REGULAR)
                     .color(state.theme.on_surface_variant()),
             ],
-            iced_widget::scrollable(row(themes).spacing(SPACING_REGULAR))
+            crate::gui::widget::temporary::scrollable(row(themes).spacing(SPACING_REGULAR))
                 .direction(Direction::Horizontal(Scrollbar::default()))
-                .style(|_, status| iced_m3::style::scrollable(status, &state.theme)),
+                .style(|_, status| iced_m3::style::scrollable(status, &state.theme))
+                .id("theme-picker"),
         ]
         .spacing(SPACING_REGULAR),
     )
@@ -132,9 +130,13 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
     ]
     .spacing(TITLE_CONTENT_SPACE);
 
-    iced_widget::scrollable(column![content, space().height(CLOSE_BUTTON_SIZE.height)])
-        .style(|_, status| iced_m3::style::scrollable(status, &state.theme))
-        .into()
+    crate::gui::widget::temporary::scrollable(column![
+        content,
+        space().height(CLOSE_BUTTON_SIZE.height)
+    ])
+    .style(|_, status| iced_m3::style::scrollable(status, &state.theme))
+    .id("settings-look-and-feel")
+    .into()
 }
 
 pub fn update(state: &mut Chilen, message: Message) -> Task<event_loop::Message> {

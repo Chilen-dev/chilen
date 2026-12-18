@@ -156,7 +156,11 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
     )
     .center_x(Length::Fill);
 
-    iced_widget::scrollable(column![content, space().height(CLOSE_BUTTON_SIZE.height)])
-        .style(|_, status| iced_m3::style::scrollable(status, &state.theme))
-        .into()
+    crate::gui::widget::temporary::scrollable(column![
+        content,
+        space().height(CLOSE_BUTTON_SIZE.height)
+    ])
+    .style(|_, status| iced_m3::style::scrollable(status, &state.theme))
+    .id("settings-about")
+    .into()
 }

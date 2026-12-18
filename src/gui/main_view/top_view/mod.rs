@@ -5,6 +5,7 @@ mod playlist;
 
 use std::sync::Arc;
 
+use crate::gui::widget::temporary::scrollable;
 use chilen_backend::music_lib::{Album, Artist, Genre, Playlist};
 use iced::{Element, Length, Pixels, Task, alignment::Horizontal};
 use iced_core::text::IntoFragment;
@@ -18,7 +19,7 @@ use iced_m3::{
         standard_button_group,
     },
 };
-use iced_widget::{container, responsive, scrollable};
+use iced_widget::{container, responsive};
 
 use crate::gui::{
     Chilen, SPACING_SMALLER, event_loop,
@@ -197,9 +198,15 @@ const MIN_COVER_SIZE: f32 = 192.0;
 
 pub fn view<'a>(state: &'a Chilen, view: TopView) -> Element<'a, event_loop::Message> {
     // FIX: Lists should be virtualized.
-    // This is currently not viable as I would have to do the same workaround as in the `main_view`,
-    // where I put the actual content in a `stack!` so that the layout is different and all
-    // scrollables don't share the same state.
+    // The id is derived from the entity: the scroll state resets when it changes
+    // (iced-rs/iced#3347), so one playlist/album/artist/genre page doesn't inherit
+    // another's scroll position through this shared container.
+    let id = match &view {
+        TopView::Playlist(playlist) => format!("top-playlist-{:?}", playlist.playlist_id()),
+        TopView::Album(album) => format!("top-album-{}", album.title),
+        TopView::Artist(artist) => format!("top-artist-{}", artist.name),
+        TopView::Genre(genre) => format!("top-genre-{}", genre.name),
+    };
     let content = match view {
         TopView::Playlist(playlist) => playlist::view(state, playlist),
         TopView::Album(album) => album::view(state, album),
@@ -208,7 +215,9 @@ pub fn view<'a>(state: &'a Chilen, view: TopView) -> Element<'a, event_loop::Mes
     };
 
     container(
-        scrollable(content).style(|_, status| iced_m3::style::scrollable(status, &state.theme)),
+        scrollable(content)
+            .style(|_, status| iced_m3::style::scrollable(status, &state.theme))
+            .id(id),
     )
     .align_top(Length::Fill)
     .into()

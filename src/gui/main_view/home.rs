@@ -1,5 +1,6 @@
 use std::sync::LazyLock;
 
+use crate::gui::widget::temporary::scrollable;
 use crate::gui::{
     Chilen, ROUNDING_LARGE, SPACING_LARGE, SPACING_REGULAR, SPACING_SMALL, SPACING_SMALLER,
     event_loop::{Message, playback},
@@ -30,7 +31,7 @@ use iced_m3::{
         spacer,
     },
 };
-use iced_widget::{column, container, responsive, row, scrollable, space, stack};
+use iced_widget::{column, container, responsive, row, space, stack};
 
 // TODO: Should be a carousel!
 fn card_list<'a>(
@@ -40,6 +41,7 @@ fn card_list<'a>(
     scrollable(row(items).spacing(card::MAX_CARD_BETWEEN_PADDING))
         .style(|_, status| iced_m3::style::scrollable(status, theme))
         .horizontal()
+        .id("home-cards")
         .into()
 }
 
@@ -398,5 +400,6 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
     .width(Length::Fill)
     .height(Length::Fill)
     .style(|_, status| iced_m3::style::scrollable(status, &state.theme))
+    .id("home-content")
     .into()
 }

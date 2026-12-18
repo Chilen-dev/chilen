@@ -143,6 +143,7 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
                 }),
                 delegate_height: BUTTON_HEIGHT,
                 visibilities: state.main_view.visible.as_deref().unwrap_or(&[]),
+                key: state.main_view.nav_stack.tab,
                 list: Box::new(|content| column(content).spacing(BUTTON_SPACING).into()),
                 on_show: Box::new(|i| main_view::Message::ButtonPoppedIn(i).into()),
                 on_hide: Box::new(|i| main_view::Message::ButtonPoppedOut(i).into()),
@@ -218,6 +219,7 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
                     .unwrap_or(&[])
                     .get(track_offset..)
                     .unwrap_or(&[]),
+                key: state.main_view.nav_stack.tab,
                 list: Box::new(|content| column(content).spacing(BUTTON_SPACING).into()),
                 on_show: Box::new(move |index| {
                     main_view::Message::ButtonPoppedIn(track_offset + index).into()
@@ -285,6 +287,7 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
                     .unwrap_or(&[])
                     .get(album_offset..)
                     .unwrap_or(&[]),
+                key: state.main_view.nav_stack.tab,
                 list: Box::new(|content| column(content).spacing(BUTTON_SPACING).into()),
                 on_show: Box::new(move |index| {
                     main_view::Message::ButtonPoppedIn(album_offset + index).into()
@@ -349,6 +352,7 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
                     .unwrap_or(&[])
                     .get(artist_offset..)
                     .unwrap_or(&[]),
+                key: state.main_view.nav_stack.tab,
                 list: Box::new(|content| column(content).spacing(BUTTON_SPACING).into()),
                 on_show: Box::new(move |index| {
                     main_view::Message::ButtonPoppedIn(artist_offset + index).into()
@@ -412,6 +416,7 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
                     .unwrap_or(&[])
                     .get(genre_offset..)
                     .unwrap_or(&[]),
+                key: state.main_view.nav_stack.tab,
                 list: Box::new(|content| column(content).spacing(BUTTON_SPACING).into()),
                 on_show: Box::new(move |index| {
                     main_view::Message::ButtonPoppedIn(genre_offset + index).into()
@@ -435,10 +440,11 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
         ]
         .spacing(SPACING_LARGE);
 
-        iced_widget::scrollable(column![content, space().height(*TOOLBAR_OFFSET)])
+        crate::gui::widget::temporary::scrollable(column![content, space().height(*TOOLBAR_OFFSET)])
             .width(Length::Fill)
             .height(Length::Fill)
             .style(|_, status| iced_m3::style::scrollable(status, &state.theme))
+            .id("tab-favorites")
             .into()
     } else {
         center(

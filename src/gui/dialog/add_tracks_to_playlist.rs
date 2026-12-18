@@ -1,12 +1,13 @@
 use std::sync::Arc;
 
+use crate::gui::widget::temporary::scrollable;
 use chilen_backend::music_lib::{Playlist, Track};
 use iced::{Alignment, Element, Length};
 use iced_m3::{
     theme::ColorScheme,
     widget::{card, spacer},
 };
-use iced_widget::{column, container, row, scrollable, text};
+use iced_widget::{column, container, row, text};
 
 use crate::{
     THUMBNAIL_SIZE,
@@ -76,7 +77,9 @@ pub(super) fn view<'a>(state: &'a Chilen, tracks: Vec<Arc<Track>>) -> Element<'a
     let content = column![
         spacer(state.theme.outline_variant()),
         container(
-            scrollable(choices).style(|_, status| iced_m3::style::scrollable(status, &state.theme)),
+            scrollable(choices)
+                .style(|_, status| iced_m3::style::scrollable(status, &state.theme))
+                .id("add-tracks-dialog"),
         )
         .max_height(400.0)
     ]
