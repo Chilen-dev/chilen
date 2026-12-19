@@ -111,6 +111,19 @@ pub fn update(state: &mut Chilen, message: Message) -> Task<event_loop::Message>
         Message::ApplyValueSeparators => {
             if let Dialog::ValueSeparatorsEditor(separators) = state.dialog {
                 state.settings.library.value_separators = separators;
+
+                let applied = state.backend.library.config.set_value_separators(
+                    music_lib::ValueSeparators::new(
+                        state.settings.library.value_separators.get_values(),
+                    ),
+                );
+                if let Err(e) = applied {
+                    error!("Couldn't apply the value separators: {e}");
+                    state.dialog =
+                        Dialog::Error(format!("Couldn't apply the value separators: {e}"));
+                    return Task::none();
+                }
+
                 return Task::batch([
                     Task::done(Message::Close.into()),
                     Task::done(settings::Message::Apply.into()),

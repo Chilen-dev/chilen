@@ -393,6 +393,15 @@ pub fn update(state: &mut Chilen, message: Message) -> Task<event_loop::Message>
                     return Task::done(dialog::Message::ShowError(msg).into());
                 }
 
+                if let Err(e) = state.backend.library.config.set_music_dir(path.clone()) {
+                    error!("Couldn't apply the library source directory: {e}");
+                    return Task::done(
+                        dialog::Message::ShowError(format!(
+                            "Couldn't apply the library source directory: {e}"
+                        ))
+                        .into(),
+                    );
+                }
                 state.settings.library.library_source = path;
             }
             None => info!("Didn't get the handle, guessing the user cancelled the action"),

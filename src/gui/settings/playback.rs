@@ -170,6 +170,17 @@ fn rewind_threshold_slider_card<'a>(
     )
 }
 
+/// Pushes the current rewind threshold setting to the backend.
+fn apply_rewind_threshold(state: &Chilen) {
+    state.backend.player.config.set_rewind_threshold(
+        state
+            .settings
+            .playback
+            .rewind_threshold_enabled
+            .then_some(state.settings.playback.rewind_threshold),
+    );
+}
+
 pub fn update(state: &mut Chilen, message: Message) -> Task<event_loop::Message> {
     match message {
         Message::ToggleShowLyricsErrors => {
@@ -180,6 +191,7 @@ pub fn update(state: &mut Chilen, message: Message) -> Task<event_loop::Message>
         Message::ToggleRewindThreshold => {
             state.settings.playback.rewind_threshold_enabled =
                 !state.settings.playback.rewind_threshold_enabled;
+            apply_rewind_threshold(state);
             Task::done(settings::Message::Apply.into())
         }
         Message::RewindThresholdSliderMoved(value) => {
@@ -201,6 +213,7 @@ pub fn update(state: &mut Chilen, message: Message) -> Task<event_loop::Message>
                     .playback
                     .rewind_threshold_slider_position = None;
             }
+            apply_rewind_threshold(state);
             Task::done(settings::Message::Apply.into())
         }
     }
