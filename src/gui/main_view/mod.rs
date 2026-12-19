@@ -181,6 +181,11 @@ impl NavStack {
 pub(crate) fn reload(state: &mut Chilen) {
     state.main_view.nav_stack.reload(&state.backend.library);
     state.main_view.reload_visibilities(&state.backend.library);
+    if let View::Top(top) = state.main_view.nav_stack.top() {
+        if let Some(visible) = state.main_view.top_view.visible.as_mut() {
+            visible.resize(top.item_count(), true);
+        }
+    }
 }
 
 #[derive(Default)]

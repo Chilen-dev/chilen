@@ -4,6 +4,7 @@ use chilen_backend::{
     music_lib::{Genre, LibraryItem},
     playback::{Queue, QueueKeyed, QueueSourceKey},
 };
+use chilen_widget::virtual_list::VirtualList;
 use iced::{Alignment, Element, Length};
 use iced_m3::{theme::ColorScheme, widget::spacer};
 use iced_widget::{column, responsive, row, space, text};
@@ -20,7 +21,7 @@ use crate::gui::{
     widget::{
         cover_image::CoverImage,
         list::{
-            BUTTON_SPACING,
+            BUTTON_HEIGHT, BUTTON_SPACING,
             album_button::{self, AlbumButton},
             artist_button::ArtistButton,
             genre_button,
@@ -30,7 +31,7 @@ use crate::gui::{
     },
 };
 
-pub(super) fn view<'a>(state: &'a Chilen, genre: Arc<Genre>) -> Element<'a, Message> {
+pub(super) fn view<'a>(state: &'a Chilen, genre: Arc<Genre>, key: &str) -> Element<'a, Message> {
     let genre_cloned = genre.clone();
     let display = responsive(move |size| {
         let cover_size = (size.width.min(size.height) / 3.0).clamp(MIN_COVER_SIZE, MAX_COVER_SIZE);
@@ -148,185 +149,226 @@ pub(super) fn view<'a>(state: &'a Chilen, genre: Arc<Genre>) -> Element<'a, Mess
         QueueSourceKey::Album { title } => Some(title),
         _ => None,
     };
-    let album_buttons: Vec<_> = genre
-        .albums
-        .iter()
-        .enumerate()
-        .map(|(index, album)| {
-            let favorite_item: LibraryItem = album.clone().into();
-            let is_favorite = state
-                .backend
-                .library
-                .is_favorite(&favorite_item)
-                .unwrap_or_default();
-            AlbumButton {
-                state,
-                album: album.clone(),
-                info: vec![
-                    album_button::Info::TrackCount,
-                    album_button::Info::ArtistCount,
-                ],
-                play: playback::Message::PlayAlbumNoShuffle {
+    let has_albums = !genre.albums.is_empty();
+    let albums_section = has_albums.then_some({
+        let albums: Element<'_, Message> = VirtualList {
+            model: genre.albums.iter().enumerate(),
+            delegate: Box::new(move |(index, album)| {
+                let favorite_item: LibraryItem = album.clone().into();
+                let is_favorite = state
+                    .backend
+                    .library
+                    .is_favorite(&favorite_item)
+                    .unwrap_or_default();
+                AlbumButton {
+                    state,
                     album: album.clone(),
-                    initial_position: 0,
-                }
-                .into(),
-                press: main_view::Message::TopView(top_view::Message::Navigate(
-                    super::TopView::Album(album.clone()),
-                ))
-                .into(),
-                shuffle: playback::Message::ShuffleAlbum {
-                    album: album.clone(),
-                    initial_position: None,
-                }
-                .into(),
-                add_to_queue: playback::Message::AddAlbumToQueue(album.clone()).into(),
-                toggle_favorite: library::Message::ToggleFavorite(favorite_item).into(),
-                toggle_menu: main_view::Message::TopView(top_view::Message::ToggleMenu(index))
+                    info: vec![
+                        album_button::Info::TrackCount,
+                        album_button::Info::ArtistCount,
+                    ],
+                    play: playback::Message::PlayAlbumNoShuffle {
+                        album: album.clone(),
+                        initial_position: 0,
+                    }
                     .into(),
-                menu_opened: state.main_view.button_menu == Some(index),
-                is_favorite,
-                highlighted: highlighted_album_title
-                    .as_ref()
-                    .map(|t| t == album.title.as_ref())
-                    .unwrap_or_default(),
-            }
-            .into()
-        })
-        .collect();
-
-    let has_albums = !album_buttons.is_empty();
-    let albums_section = has_albums.then_some(
+                    press: main_view::Message::TopView(top_view::Message::Navigate(
+                        super::TopView::Album(album.clone()),
+                    ))
+                    .into(),
+                    shuffle: playback::Message::ShuffleAlbum {
+                        album: album.clone(),
+                        initial_position: None,
+                    }
+                    .into(),
+                    add_to_queue: playback::Message::AddAlbumToQueue(album.clone()).into(),
+                    toggle_favorite: library::Message::ToggleFavorite(favorite_item).into(),
+                    toggle_menu: main_view::Message::TopView(top_view::Message::ToggleMenu(index))
+                        .into(),
+                    menu_opened: state.main_view.button_menu == Some(index),
+                    is_favorite,
+                    highlighted: highlighted_album_title
+                        .as_ref()
+                        .map(|t| t == album.title.as_ref())
+                        .unwrap_or_default(),
+                }
+                .into()
+            }),
+            delegate_height: BUTTON_HEIGHT,
+            visibilities: state.main_view.top_view.visibilities(0),
+            key: key.to_owned(),
+            list: Box::new(|content| column(content).spacing(BUTTON_SPACING).into()),
+            on_show: Box::new(move |index| {
+                main_view::Message::TopView(top_view::Message::ButtonPoppedIn(index)).into()
+            }),
+            on_hide: Box::new(move |index| {
+                main_view::Message::TopView(top_view::Message::ButtonPoppedOut(index)).into()
+            }),
+        }
+        .into();
         column![
             spacer(state.theme.outline_variant()),
             bold_text("Albums")
                 .color(state.theme.on_surface())
                 .size(font::SIZE_LARGE),
-            column(album_buttons).spacing(BUTTON_SPACING),
+            albums,
         ]
-        .spacing(SPACING_REGULAR),
-    );
+        .spacing(SPACING_REGULAR)
+    });
 
     let highlighted_artist_name = match state.backend.player.queue_source() {
         QueueSourceKey::Artist { name } => Some(name),
         _ => None,
     };
-    let artist_buttons: Vec<_> = genre
-        .artists
-        .iter()
-        .enumerate()
-        .map(|(index, artist)| {
-            let favorite_item: LibraryItem = artist.clone().into();
-            let is_favorite = state
-                .backend
-                .library
-                .is_favorite(&favorite_item)
-                .unwrap_or_default();
-            ArtistButton {
-                state,
-                artist: artist.clone(),
-                play: playback::Message::PlayArtistNoShuffle {
+    let has_artists = !genre.artists.is_empty();
+    let artist_offset = genre.albums.len();
+    let artist_section = has_artists.then_some({
+        let artists: Element<'_, Message> = VirtualList {
+            model: genre.artists.iter().enumerate(),
+            delegate: Box::new(move |(index, artist)| {
+                let favorite_item: LibraryItem = artist.clone().into();
+                let is_favorite = state
+                    .backend
+                    .library
+                    .is_favorite(&favorite_item)
+                    .unwrap_or_default();
+                ArtistButton {
+                    state,
                     artist: artist.clone(),
-                    initial_position: 0,
+                    play: playback::Message::PlayArtistNoShuffle {
+                        artist: artist.clone(),
+                        initial_position: 0,
+                    }
+                    .into(),
+                    press: main_view::Message::TopView(top_view::Message::Navigate(
+                        super::TopView::Artist(artist.clone()),
+                    ))
+                    .into(),
+                    shuffle: playback::Message::ShuffleArtist {
+                        artist: artist.clone(),
+                        initial_position: None,
+                    }
+                    .into(),
+                    add_to_queue: playback::Message::AddArtistToQueue(artist.clone()).into(),
+                    toggle_favorite: library::Message::ToggleFavorite(favorite_item).into(),
+                    toggle_menu: main_view::Message::TopView(top_view::Message::ToggleMenu(
+                        index + artist_offset,
+                    ))
+                    .into(),
+                    is_favorite,
+                    highlighted: highlighted_artist_name
+                        .as_ref()
+                        .map(|name| name == artist.name.as_ref())
+                        .unwrap_or_default(),
+                    vibrant: state.settings.appearance.vibrant_widgets,
+                    menu_opened: state.main_view.button_menu == Some(index + artist_offset),
                 }
-                .into(),
-                press: main_view::Message::TopView(top_view::Message::Navigate(
-                    super::TopView::Artist(artist.clone()),
+                .into()
+            }),
+            delegate_height: BUTTON_HEIGHT,
+            visibilities: state.main_view.top_view.visibilities(artist_offset),
+            key: key.to_owned(),
+            list: Box::new(|content| column(content).spacing(BUTTON_SPACING).into()),
+            on_show: Box::new(move |index| {
+                main_view::Message::TopView(top_view::Message::ButtonPoppedIn(
+                    artist_offset + index,
                 ))
-                .into(),
-                shuffle: playback::Message::ShuffleArtist {
-                    artist: artist.clone(),
-                    initial_position: None,
-                }
-                .into(),
-                add_to_queue: playback::Message::AddArtistToQueue(artist.clone()).into(),
-                toggle_favorite: library::Message::ToggleFavorite(favorite_item).into(),
-                toggle_menu: main_view::Message::TopView(top_view::Message::ToggleMenu(
-                    index + genre.albums.len(),
+                .into()
+            }),
+            on_hide: Box::new(move |index| {
+                main_view::Message::TopView(top_view::Message::ButtonPoppedOut(
+                    artist_offset + index,
                 ))
-                .into(),
-                is_favorite,
-                highlighted: highlighted_artist_name
-                    .as_ref()
-                    .map(|name| name == artist.name.as_ref())
-                    .unwrap_or_default(),
-                vibrant: state.settings.appearance.vibrant_widgets,
-                menu_opened: state.main_view.button_menu == Some(index + genre.albums.len()),
-            }
-            .into()
-        })
-        .collect();
-
-    let has_artists = !artist_buttons.is_empty();
-    let artist_section = has_artists.then_some(
+                .into()
+            }),
+        }
+        .into();
         column![
             spacer(state.theme.outline_variant()),
             bold_text("Artists")
                 .color(state.theme.on_surface())
                 .size(font::SIZE_LARGE),
-            column(artist_buttons).spacing(BUTTON_SPACING)
+            artists,
         ]
-        .spacing(SPACING_REGULAR),
-    );
+        .spacing(SPACING_REGULAR)
+    });
 
     let playing = state.playing_row(&genre.tracks);
-    let track_buttons = genre.tracks.iter().enumerate().map(|(index, track)| {
-        let favorite_item: LibraryItem = track.clone().into();
-        let is_favorite = state
-            .backend
-            .library
-            .is_favorite(&favorite_item)
-            .unwrap_or_default();
-        TrackButton {
-            state,
-            track: track.clone(),
-            is_favorite,
-            messages: track_button::Messages {
-                play: playback::Message::PlayGenreNoShuffle {
-                    genre: genre.clone(),
-                    initial_position: index,
-                }
-                .into(),
-                press: playback::Message::PlayGenre {
-                    genre: genre.clone(),
-                    initial_position: index,
-                }
-                .into(),
-                toggle_favorite: library::Message::ToggleFavorite(favorite_item).into(),
-                shuffle: Some(
-                    playback::Message::ShuffleGenre {
-                        genre: genre.clone(),
-                        initial_position: Some(index),
+    let track_offset = genre.albums.len() + genre.artists.len();
+    let genre_list = genre.clone();
+    let tracks: Element<'_, Message> = VirtualList {
+        model: genre.tracks.iter().enumerate(),
+        delegate: Box::new(move |(index, track)| {
+            let favorite_item: LibraryItem = track.clone().into();
+            let is_favorite = state
+                .backend
+                .library
+                .is_favorite(&favorite_item)
+                .unwrap_or_default();
+            TrackButton {
+                state,
+                track: track.clone(),
+                is_favorite,
+                messages: track_button::Messages {
+                    play: playback::Message::PlayGenreNoShuffle {
+                        genre: genre_list.clone(),
+                        initial_position: index,
                     }
                     .into(),
-                ),
-                add_to_queue: Some(
-                    playback::Message::AppendToQueue(Queue::Custom {
-                        key: genre.queue_key(),
-                        tracks: vec![track.clone()],
-                    })
+                    press: playback::Message::PlayGenre {
+                        genre: genre_list.clone(),
+                        initial_position: index,
+                    }
                     .into(),
-                ),
-                add_to_playlist: dialog::Message::AddTracksToPlaylist(vec![track.clone()]).into(),
-                details: None,
-                remove: None,
-                toggle_menu: main_view::Message::TopView(top_view::Message::ToggleMenu(
-                    index + genre.albums.len() + genre.artists.len(),
-                ))
-                .into(),
-            },
-            info: track_button::Info::Artist,
-            status: if playing == Some(index) {
-                track_button::Status::Playing
-            } else {
-                track_button::Status::Idle
-            },
-            vibrant: state.settings.appearance.vibrant_widgets,
-            menu_opened: state.main_view.button_menu
-                == Some(index + genre.albums.len() + genre.artists.len()),
-        }
-        .into()
-    });
+                    toggle_favorite: library::Message::ToggleFavorite(favorite_item).into(),
+                    shuffle: Some(
+                        playback::Message::ShuffleGenre {
+                            genre: genre_list.clone(),
+                            initial_position: Some(index),
+                        }
+                        .into(),
+                    ),
+                    add_to_queue: Some(
+                        playback::Message::AppendToQueue(Queue::Custom {
+                            key: genre_list.queue_key(),
+                            tracks: vec![track.clone()],
+                        })
+                        .into(),
+                    ),
+                    add_to_playlist: dialog::Message::AddTracksToPlaylist(vec![track.clone()])
+                        .into(),
+                    details: None,
+                    remove: None,
+                    toggle_menu: main_view::Message::TopView(top_view::Message::ToggleMenu(
+                        index + track_offset,
+                    ))
+                    .into(),
+                },
+                info: track_button::Info::Artist,
+                status: if playing == Some(index) {
+                    track_button::Status::Playing
+                } else {
+                    track_button::Status::Idle
+                },
+                vibrant: state.settings.appearance.vibrant_widgets,
+                menu_opened: state.main_view.button_menu == Some(index + track_offset),
+            }
+            .into()
+        }),
+        delegate_height: BUTTON_HEIGHT,
+        visibilities: state.main_view.top_view.visibilities(track_offset),
+        key: key.to_owned(),
+        list: Box::new(|content| column(content).spacing(BUTTON_SPACING).into()),
+        on_show: Box::new(move |index| {
+            main_view::Message::TopView(top_view::Message::ButtonPoppedIn(track_offset + index))
+                .into()
+        }),
+        on_hide: Box::new(move |index| {
+            main_view::Message::TopView(top_view::Message::ButtonPoppedOut(track_offset + index))
+                .into()
+        }),
+    }
+    .into();
 
     column![
         display,
@@ -346,10 +388,7 @@ pub(super) fn view<'a>(state: &'a Chilen, genre: Arc<Genre>) -> Element<'a, Mess
         } else {
             None
         },
-        column![
-            column(track_buttons).spacing(BUTTON_SPACING),
-            space().height(*TOOLBAR_OFFSET)
-        ]
+        column![tracks, space().height(*TOOLBAR_OFFSET)]
     ]
     .width(Length::Fill)
     .spacing(SPACING_REGULAR)
