@@ -489,7 +489,7 @@ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 [[package]]
 name = "bg-atomic-writer"
 version = "0.1.0"
-source = "git+https://github.com/Chilen-dev/backend#e4b113b14e2c42d78812fe3f0f772eb4434938ed"
+source = "git+https://github.com/Chilen-dev/backend#cd66b9a0986f1ac9dc7e3bfce829d86c8e879604"
 dependencies = [
  "atomic-write-file",
  "log",
@@ -754,7 +754,7 @@ dependencies = [
 [[package]]
 name = "chilen_backend"
 version = "0.1.0"
-source = "git+https://github.com/Chilen-dev/backend#e4b113b14e2c42d78812fe3f0f772eb4434938ed"
+source = "git+https://github.com/Chilen-dev/backend#cd66b9a0986f1ac9dc7e3bfce829d86c8e879604"
 dependencies = [
  "atomic-write-file",
  "bg-atomic-writer",
@@ -5362,7 +5362,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.2",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix 1.1.6",
  "windows-sys 0.52.0",
