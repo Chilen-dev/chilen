@@ -1808,10 +1808,10 @@ impl Scrollbars {
             let scroller = if ratio >= 1.0 {
                 None
             } else {
-                // min height for easier grabbing with super tall content
-                let scroller_height = (scrollbar_bounds.height * ratio).max(2.0);
-                let scroller_offset =
-                    translation.y * ratio * scrollbar_bounds.height / bounds.height;
+                let scroller_height = (scrollbar_bounds.height * ratio).max(64.0);
+                let scroller_offset = (translation.y * ratio * scrollbar_bounds.height
+                    / bounds.height)
+                    .min((scrollbar_bounds.height - scroller_height).max(0.0));
 
                 let scroller_bounds = Rectangle {
                     x: bounds.x + bounds.width - total_scrollbar_width / 2.0 - scroller_width / 2.0,
