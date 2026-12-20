@@ -220,9 +220,9 @@ pub(super) fn view<'a>(
                             }
                             .into(),
                         ),
-                        toggle_menu: main_view::Message::TopView(
-                            top_view::Message::ToggleMenu(index),
-                        )
+                        toggle_menu: main_view::Message::TopView(top_view::Message::ToggleMenu(
+                            index,
+                        ))
                         .into(),
                     },
                     info: track_button::Info::Artist,
