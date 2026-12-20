@@ -489,7 +489,7 @@ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 [[package]]
 name = "bg-atomic-writer"
 version = "0.1.0"
-source = "git+https://github.com/Chilen-dev/backend#cd66b9a0986f1ac9dc7e3bfce829d86c8e879604"
+source = "git+https://github.com/Chilen-dev/backend#d966aaa17760aa05a8a3197f101892e75f7fc727"
 dependencies = [
  "atomic-write-file",
  "log",
@@ -754,7 +754,7 @@ dependencies = [
 [[package]]
 name = "chilen_backend"
 version = "0.1.0"
-source = "git+https://github.com/Chilen-dev/backend#cd66b9a0986f1ac9dc7e3bfce829d86c8e879604"
+source = "git+https://github.com/Chilen-dev/backend#d966aaa17760aa05a8a3197f101892e75f7fc727"
 dependencies = [
  "atomic-write-file",
  "bg-atomic-writer",
