@@ -117,7 +117,7 @@ pub struct Chilen {
 impl Chilen {
     fn new(settings: Settings, backend: Arc<Backend>) -> Self {
         let setup =
-            (!crate::last_version::setup_finished()).then(|| onboarding::State::new(&backend));
+            (!crate::last_version::setup_finished()).then(onboarding::State::default);
         let mut state = Self {
             backend,
             dialog: Dialog::Loading(None),

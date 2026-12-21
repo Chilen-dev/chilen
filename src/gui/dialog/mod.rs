@@ -1,5 +1,5 @@
 mod add_tracks_to_playlist;
-mod loading;
+pub(super) mod loading;
 mod value_separators_editor;
 
 use std::{path::PathBuf, sync::Arc};

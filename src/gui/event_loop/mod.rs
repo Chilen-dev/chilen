@@ -17,8 +17,7 @@ use crate::gui::{
     Chilen, EVENT_SENDER, LoadingState, WINDOW_MODE,
     dialog::{self, Dialog},
     main_view::{self},
-    onboarding,
-    persistent_state, playback_view, settings,
+    onboarding, persistent_state, playback_view, settings,
 };
 
 #[derive(Debug, Clone)]
@@ -200,8 +199,14 @@ pub fn update(state: &mut Chilen, message: Message) -> Task<Message> {
                     persistent_state::library_loaded(state);
                     main_view::reload(state);
                 }
-                chilen_backend::Event::LibraryLoadFailed(_) => {
-                    state.loading_state = LoadingState::Failed
+                chilen_backend::Event::LibraryLoadFailed(msg) => {
+                    state.loading_state = LoadingState::Failed;
+                    if let Dialog::Loading(_) = state.dialog {
+                        state.dialog = Dialog::None;
+                    }
+                    if state.settings_state.reindex_started.take().is_some() {
+                        return Task::done(dialog::Message::ShowError(msg).into());
+                    }
                 }
                 #[cfg(feature = "mpris")]
                 chilen_backend::Event::Quit => return window::latest().and_then(window::close),
@@ -233,9 +238,14 @@ pub fn update(state: &mut Chilen, message: Message) -> Task<Message> {
                     }
                     chilen_backend::music_lib::Progress::Failed(error) => {
                         state.settings_state.reindex_started = None;
-                        state.dialog = crate::gui::dialog::Dialog::Error(format!(
-                            "Couldn't load the music library: {error}"
-                        ))
+                        // Routed through the dialog message so the setup screen shows it
+                        // inline instead of hiding it behind a dialog it never renders.
+                        return Task::done(
+                            dialog::Message::ShowError(format!(
+                                "Couldn't load the music library: {error}"
+                            ))
+                            .into(),
+                        );
                     }
                     _ => state.dialog = crate::gui::dialog::Dialog::Loading(Some(progress)),
                 },

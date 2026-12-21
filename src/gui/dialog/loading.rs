@@ -12,23 +12,27 @@ use crate::gui::{
     icons,
 };
 
+/// A short label for the indexing step `progress` is in.
+pub(crate) fn progress_label(progress: &Progress) -> &'static str {
+    match progress {
+        Progress::FindingTracks => "Finding tracks",
+        Progress::Indexing { .. } => "Indexing",
+        Progress::RebuildingLibrary => "Rebuilding library",
+        Progress::RestoringState => "Restoring state",
+        // Those two states should never actually be displayed
+        Progress::Done => "Done.",
+        Progress::Failed(_) => "Error!",
+    }
+}
+
 pub fn view<'a>(theme: &'a impl ColorScheme, progress: Option<Progress>) -> Element<'a, Message> {
     let percentage = progress.as_ref().and_then(|p| match p {
         Progress::Indexing { progress } => Some(*progress),
         _ => None,
     });
     let status = progress
-        .map(|p| {
-            match p {
-                Progress::FindingTracks => "Finding tracks",
-                Progress::Indexing { progress: _ } => "Indexing",
-                Progress::RebuildingLibrary => "Rebuilding library",
-                Progress::RestoringState => "Restoring state...",
-                // Those two states should never actually be displayed
-                Progress::Done => "Done.",
-                Progress::Failed(_) => "Error!",
-            }
-        })
+        .as_ref()
+        .map(progress_label)
         .unwrap_or("Starting...");
     let tooltip = "The initial indexing might take up to a minute depending on your library size and hardware. After that, Chilen will boot up almost instantly!";
 

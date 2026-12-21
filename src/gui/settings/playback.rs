@@ -10,7 +10,7 @@ use iced_widget::{column, container, opaque, space, stack};
 use crate::gui::{
     Chilen, event_loop,
     settings::{
-        self, Screen, TITLE_CONTENT_SPACE, card_column, described_control, labeled_control, title,
+        self, Screen, TITLE_CONTENT_SPACE, card_column, centered_control, described_control, title,
     },
 };
 
@@ -49,9 +49,9 @@ impl State {
 pub fn view<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
     let content = card_column(
         vec![
-            lyrics_errors_card(state),
-            rewind_threshold_card(state),
-            rewind_threshold_slider_card(state),
+            lyrics_errors_card(state).into(),
+            rewind_threshold_card(state).into(),
+            rewind_threshold_slider_card(state).into(),
         ],
         &state.theme,
     );
@@ -69,7 +69,7 @@ fn lyrics_errors_card<'a>(
 ) {
     (
         Interaction::Press(Some(Action::Direct(Message::ToggleShowLyricsErrors.into()))),
-        labeled_control(
+        centered_control(
             "Show lyrics errors",
             "Whether Chilen should show an error toast when the lyrics of the current song fail to parse.",
             &state.theme,
@@ -91,7 +91,7 @@ fn rewind_threshold_card<'a>(
 ) {
     (
         Interaction::Press(Some(Action::Direct(Message::ToggleRewindThreshold.into()))),
-        labeled_control(
+        centered_control(
             "Rewind threshold",
             "When enabled, skipping backwards rewinds the current track to its start if it has been playing for longer than the threshold below, instead of going to the previous track.",
             &state.theme,

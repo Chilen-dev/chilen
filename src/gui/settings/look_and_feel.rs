@@ -8,7 +8,7 @@ use iced_widget::{column, space};
 use crate::gui::{
     self, Chilen, event_loop,
     settings::{
-        self, CLOSE_BUTTON_SIZE, Screen, TITLE_CONTENT_SPACE, card_column, labeled_control, title,
+        self, CLOSE_BUTTON_SIZE, Screen, TITLE_CONTENT_SPACE, card_column, centered_control, title,
     },
     themes::THEMES,
     widget::appearance_picker,
@@ -29,7 +29,7 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
     let toggle_message: event_loop::Message = Message::ToggleVibrantWidgets.into();
     let vibrant_widgets_switch = (
         Interaction::Press(Some(Action::Direct(toggle_message.clone()))),
-        labeled_control(
+        centered_control(
             "Vibrant widgets",
             "Give the widgets a new fresh look!",
             &state.theme,
@@ -41,8 +41,8 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
 
     let switches = card_column(
         vec![
-            appearance_picker::auto_theme_card(state),
-            vibrant_widgets_switch,
+            appearance_picker::auto_theme_card(state).into(),
+            vibrant_widgets_switch.into(),
         ],
         &state.theme,
     );

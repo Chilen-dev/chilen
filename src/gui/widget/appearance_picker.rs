@@ -99,7 +99,7 @@ pub fn auto_theme_card<'a>(
 
     (
         Interaction::Press(Some(Action::Direct(message.clone()))),
-        settings::labeled_control(
+        settings::centered_control(
             "Automatic theme",
             "Follow your system's light or dark mode preference.",
             &state.theme,

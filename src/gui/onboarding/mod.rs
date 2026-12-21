@@ -2,9 +2,6 @@
 //!
 //! Replaces the whole view until the `last_version` marker file exists.
 
-use std::path::PathBuf;
-
-use chilen_backend::Backend;
 use iced::{Alignment, Element, Length, Pixels, Task};
 use iced_m3::{
     animation::motion::{self, fast_spatial},
@@ -34,6 +31,8 @@ use crate::gui::{
 
 /// Number of setup steps: intro, theme, music directory, links.
 const STEPS: usize = 4;
+/// Fixed height of a step's content.
+const PAGE_HEIGHT: f32 = 750.0;
 
 const DISCORD_URL: &str = "https://discord.gg/G5evAaezC";
 const SIGNAL_URL: &str = "https://signal.group/#CjQKIGNE5j-AGqvWi3wqyVtV4yCoJr6aypDxqDbQVHer1bPWEhDW2iTElU_l4T70YyzQfeEn";
@@ -104,24 +103,12 @@ impl Feature {
 }
 
 /// The setup screen state.
+#[derive(Default)]
 pub struct State {
     /// The current step, `0..`[`STEPS`].
     step: usize,
-    /// The music directory at startup; [`Message::Finish`] rescans only when the user
-    /// picked a different one.
-    initial_music_dir: PathBuf,
     /// The current step's error, shown inline because dialogs don't render during setup.
     pub(super) inline_error: Option<String>,
-}
-
-impl State {
-    pub fn new(backend: &Backend) -> Self {
-        Self {
-            step: 0,
-            initial_music_dir: backend.library.config.music_dir(),
-            inline_error: None,
-        }
-    }
 }
 
 #[derive(Debug, Clone)]
@@ -162,22 +149,12 @@ pub fn update(state: &mut Chilen, message: Message) -> Task<event_loop::Message>
 fn finish(state: &mut Chilen) -> Task<event_loop::Message> {
     state.dialog = Dialog::None;
 
-    let needs_rescan = match &state.onboarding {
-        Some(setup) => state.backend.library.config.music_dir() != setup.initial_music_dir,
-        None => false,
-    };
-
     if let Err(e) = crate::last_version::mark_current() {
         error!("Couldn't record the setup completion: {e}");
     }
 
     state.onboarding = None;
-
-    if needs_rescan {
-        Task::done(event_loop::library::Message::Reload.into())
-    } else {
-        Task::none()
-    }
+    Task::none()
 }
 
 pub fn view<'a>(state: &'a Chilen, setup: &'a State) -> Element<'a, event_loop::Message> {
@@ -267,12 +244,12 @@ pub fn view<'a>(state: &'a Chilen, setup: &'a State) -> Element<'a, event_loop::
             .align_x(Alignment::Center),
     )
     .width(Length::Fill)
-    .height(Length::Fill)
+    .height(Length::Fixed(PAGE_HEIGHT))
     .max_width(720.0);
 
     container(content)
         .width(Length::Fill)
-        .height(Length::Fill)
+        .center_y(Length::Fill)
         .padding(48.0)
         .center_x(Length::Fill)
         .style(|_| container::background(theme.surface()))
@@ -335,7 +312,7 @@ fn intro<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
 
 fn theme_picker<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
     let auto = settings::card_column(
-        vec![appearance_picker::auto_theme_card(state)],
+        vec![appearance_picker::auto_theme_card(state).into()],
         &state.theme,
     );
 
@@ -348,12 +325,16 @@ fn theme_picker<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
 fn directory<'a>(state: &'a Chilen, setup: &'a State) -> Element<'a, event_loop::Message> {
     let source = state.settings.library.library_source.display().to_string();
     let mut content = column![settings::card_column(
-        vec![settings::library::source_picker(
-            state,
-            "Music folder",
-            source,
-            Message::PickMusicDirectory.into(),
-        )],
+        vec![
+            settings::library::source_picker(
+                state,
+                "Music folder",
+                source,
+                Message::PickMusicDirectory.into(),
+            )
+            .into(),
+            settings::library::stats_card(state, "What Chilen found"),
+        ],
         &state.theme,
     ),]
     .spacing(SPACING_REGULAR)

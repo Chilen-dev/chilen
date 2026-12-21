@@ -275,8 +275,40 @@ pub(super) fn card_style(theme: &(impl ColorScheme + ?Sized)) -> card::Style {
     }
 }
 
+/// One card of a [`card_column`].
+pub(super) struct CardItem<'a, Message>
+where
+    Message: Clone,
+{
+    /// How the card reacts to presses.
+    pub(super) interaction: Interaction<'a, Message>,
+    /// What the card shows.
+    pub(super) content: Element<'a, Message>,
+    /// While set, drawn on top of the card as the card dims behind it. Keeping the busy
+    /// state here means a loading state never changes the column's shape.
+    pub(super) overlay: Option<Element<'a, Message>>,
+}
+
+impl<'a, Message, T> From<(Interaction<'a, Message>, T)> for CardItem<'a, Message>
+where
+    Message: 'a + Clone,
+    T: Into<Element<'a, Message>>,
+{
+    fn from((interaction, content): (Interaction<'a, Message>, T)) -> Self {
+        Self {
+            interaction,
+            content: content.into(),
+            overlay: None,
+        }
+    }
+}
+
+/// How much of a busy card shows through the fade drawn over it: 1.0 leaves the card
+/// untouched, 0.0 sinks it into the background.
+const BUSY_FADE: f32 = 0.5;
+
 pub(super) fn card_column<'a, Message>(
-    content: Vec<(Interaction<'a, Message>, impl Into<Element<'a, Message>>)>,
+    content: Vec<CardItem<'a, Message>>,
     theme: &(impl ColorScheme + ?Sized),
 ) -> Element<'a, Message>
 where
@@ -285,12 +317,13 @@ where
     let mut base_style = card::Style::elevated(theme);
     let radius_large = 24.0;
     base_style.border.radius = 4.0.into();
+    let fade = theme.surface().scale_alpha(BUSY_FADE);
 
     let len = content.len();
-    let cards: Vec<_> = content
+    let cards: Vec<Element<'a, Message>> = content
         .into_iter()
         .enumerate()
-        .map(|(index, (interaction, widget))| {
+        .map(|(index, item)| {
             let mut style = base_style;
             if index == 0 {
                 style.border.radius.top_left = radius_large;
@@ -301,10 +334,28 @@ where
                 style.border.radius.bottom_right = radius_large;
             }
 
-            Card::new(style, widget)
-                .interaction(interaction)
-                .width(Length::Fill)
-                .into()
+            let card = Card::new(style, item.content)
+                .interaction(item.interaction)
+                .width(Length::Fill);
+
+            match item.overlay {
+                None => card.into(),
+                Some(overlay) => {
+                    let radius = style.border.radius;
+                    stack![
+                        card,
+                        container(overlay)
+                            .center_x(Length::Fill)
+                            .center_y(Length::Fill)
+                            .style(move |_| container::Style {
+                                background: Some(fade.into()),
+                                border: Border::default().rounded(radius),
+                                ..Default::default()
+                            }),
+                    ]
+                    .into()
+                }
+            }
         })
         .collect();
 

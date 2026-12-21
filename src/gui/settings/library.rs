@@ -2,19 +2,20 @@ use std::path::PathBuf;
 
 use chilen_backend::music_lib::covers::{self, CoverResolution};
 use dirs::home_dir;
-use iced::{Alignment, Element, Length, Task};
+use iced::{Alignment, Element, Length, Pixels, Task};
 use iced_core::text::IntoFragment;
 use iced_m3::{
     theme::{Accent, ColorScheme},
     widget::{
         Action, button, button_group, card::Interaction, connected_button_group, hybrid_icon::Icon,
+        loading_indicator,
     },
 };
-use iced_widget::{column, text};
+use iced_widget::{column, row, text};
 use log::{error, info, trace};
 
 use crate::gui::{
-    Chilen, SPACING_REGULAR, SPACING_SMALLER, dialog,
+    Chilen, LoadingState, SPACING_REGULAR, SPACING_SMALLER, dialog,
     event_loop::{self, library},
     font::{self, bold_text},
     formatter::format_long_duration,
@@ -144,14 +145,16 @@ pub fn source_picker<'a>(
     )
 }
 
+/// The library statistics table as a [`card_column`] item, under `title`.
 fn library_info<'a>(
     state: &'a Chilen,
+    title: impl IntoFragment<'a>,
 ) -> (
     Interaction<'a, event_loop::Message>,
     Element<'a, event_loop::Message>,
 ) {
     let library_stats = table(
-        "Statistics",
+        title,
         vec![
             Entry::new(
                 *icons::FOLDER,
@@ -213,6 +216,55 @@ fn library_info<'a>(
     );
 
     (Interaction::NonInteractive, library_stats)
+}
+
+/// Whether a library scan is running right now.
+fn indexing(state: &Chilen) -> bool {
+    state.settings_state.reindex_started.is_some()
+        || matches!(state.loading_state, LoadingState::Loading)
+}
+
+/// The statistics table as a [`card_column`] item, under `title`. While a scan runs the
+/// card dims behind the indexing indicator, so the section never changes shape mid-load.
+pub fn stats_card<'a>(
+    state: &'a Chilen,
+    title: impl IntoFragment<'a>,
+) -> settings::CardItem<'a, event_loop::Message> {
+    let (interaction, content) = library_info(state, title);
+    settings::CardItem {
+        interaction,
+        content,
+        overlay: indexing(state).then(|| indexing_indicator(state)),
+    }
+}
+
+/// The Material loading indicator plus the current indexing step.
+fn indexing_row<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
+    let step = match &state.dialog {
+        dialog::Dialog::Loading(Some(progress)) => dialog::loading::progress_label(progress),
+        _ => "Starting",
+    };
+
+    row![
+        loading_indicator(loading_indicator::Style::contained(&state.theme)).size(Pixels(40.0)),
+        column![
+            bold_text("Loading your music")
+                .size(font::SIZE_LARGE)
+                .color(state.theme.on_surface()),
+            text(step)
+                .size(font::SIZE_REGULAR)
+                .color(state.theme.on_surface_variant()),
+        ]
+        .spacing(SPACING_SMALLER),
+    ]
+    .spacing(SPACING_REGULAR)
+    .align_y(Alignment::Center)
+    .into()
+}
+
+/// The Material loading indicator plus the current indexing step, as a card.
+fn indexing_indicator<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
+    iced_m3::widget::card(settings::card_style(&state.theme), indexing_row(state)).into()
 }
 
 fn value_separators<'a>(
@@ -322,10 +374,11 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
                 "Library source",
                 "Pick which folder Chilen should scan when looking for your music.",
                 Message::PickSourceDirectory.into(),
-            ),
-            library_info(state),
-            value_separators(state),
-            reload_section(state),
+            )
+            .into(),
+            stats_card(state, "Statistics"),
+            value_separators(state).into(),
+            reload_section(state).into(),
         ],
         &state.theme,
     );
@@ -336,9 +389,9 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
             .color(state.theme.on_surface()),
         card_column(
             vec![
-                cover_quality_card(state),
-                cover_format_card(state),
-                purge_cover_card(state),
+                cover_quality_card(state).into(),
+                cover_format_card(state).into(),
+                purge_cover_card(state).into(),
             ],
             &state.theme
         )
@@ -412,6 +465,15 @@ pub fn update(state: &mut Chilen, message: Message) -> Task<event_loop::Message>
                     );
                 }
                 state.settings.library.library_source = path;
+
+                // The setup screen indexes right away, so its stats show what the
+                // new folder holds instead of waiting for Finish.
+                if state.onboarding.is_some() {
+                    return Task::batch([
+                        Task::done(settings::Message::Apply.into()),
+                        Task::done(library::Message::Reload.into()),
+                    ]);
+                }
             }
             None => info!("Didn't get the handle, guessing the user cancelled the action"),
         },
