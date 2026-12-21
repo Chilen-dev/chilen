@@ -9,7 +9,7 @@ License:        GPL-3.0-or-later
 URL:            https://github.com/tpaau/chilen
 Source0:        https://github.com/tpaau/chilen/archive/refs/heads/main.tar.gz
 
-BuildRequires:  cargo
+BuildRequires:  cargo cmake
 BuildRequires:  alsa-lib-devel
 BuildRequires:  gcc
 BuildRequires:  git
