@@ -2,26 +2,23 @@
 //!
 //! Replaces the whole view until the `last_version` marker file exists.
 
-use iced::{Alignment, Element, Length, Pixels, Task};
+use iced::{Alignment, Element, Length, Task};
 use iced_m3::{
     animation::motion::{self, fast_spatial},
-    theme::{Accent, ColorScheme, Theme},
+    theme::{Accent, ColorScheme},
     widget::{
-        button,
-        button_group::standard::GroupItem,
-        card,
+        button, card,
         shapes::polymorpher::{
             RoundedPolygon,
             shapes::{clover4, cookie7, cookie12, sunny},
         },
-        standard_button_group,
     },
 };
 use iced_widget::{column, container, row, space, text};
 use log::error;
 
 use crate::gui::{
-    Chilen, SPACING_REGULAR, SPACING_SMALL, SPACING_SMALLER,
+    Chilen, SPACING_LARGE, SPACING_REGULAR, SPACING_SMALL, SPACING_SMALLER,
     dialog::Dialog,
     event_loop,
     font::{self, bold_text},
@@ -33,9 +30,9 @@ use crate::gui::{
 const STEPS: usize = 4;
 /// Fixed height of a step's content.
 const PAGE_HEIGHT: f32 = 750.0;
-
-const DISCORD_URL: &str = "https://discord.gg/G5evAaezC";
-const SIGNAL_URL: &str = "https://signal.group/#CjQKIGNE5j-AGqvWi3wqyVtV4yCoJr6aypDxqDbQVHer1bPWEhDW2iTElU_l4T70YyzQfeEn";
+/// Gap between the link blocks on the last step, kept just under the about page's
+/// `2.0 * SPACING_LARGE`.
+const LINK_SPACING: f32 = SPACING_LARGE + SPACING_REGULAR;
 
 /// The features shown as cards on the welcome step.
 #[derive(Clone, Copy)]
@@ -67,7 +64,7 @@ impl Feature {
                 "Following the Material Design 3 guidelines, Chilen has a beautiful user interface that feels responsive and is exceptionally easy to use."
             }
             Self::Fast => {
-                "Built with Rust and Iced for maximum performance. Virtually no CPU usage, 200 MiB RAM utilization on idle with 1000 tracks loaded."
+                "Built with Rust and Iced for maximum performance, even when handling enormous libraries or running on low-end devices."
             }
             Self::Private => {
                 "No data ever leaves your device. Playlists, settings, listening statistics are never shared."
@@ -351,21 +348,24 @@ fn directory<'a>(state: &'a Chilen, setup: &'a State) -> Element<'a, event_loop:
     content.into()
 }
 
+/// The community links step.
 fn links<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
-    standard_button_group(vec![
-        GroupItem::new(link_button(&state.theme, "Discord", DISCORD_URL), true),
-        GroupItem::new(link_button(&state.theme, "Signal", SIGNAL_URL), true),
-    ])
-    .spacing(Pixels(SPACING_SMALL))
-    .into()
-}
+    let project = column![
+        settings::about::section_title(state, "The project"),
+        settings::about::source_buttons(state),
+    ]
+    .spacing(SPACING_SMALL)
+    .width(Length::Fill)
+    .align_x(Alignment::Center);
 
-fn link_button<'a>(theme: &'a Theme, label: &str, url: &str) -> Element<'a, event_loop::Message> {
-    button(
-        button::Style::outlined(theme),
-        button::Content::Label(label.to_owned().into()),
-    )
-    .size(button::Size::medium())
-    .on_press(event_loop::Message::OpenURL(url.to_owned()))
+    column![
+        settings::about::social_links(state),
+        project,
+        settings::about::experimental_note(state),
+        settings::about::profile_card(state),
+    ]
+    .spacing(LINK_SPACING)
+    .width(Length::Fill)
+    .align_x(Alignment::Center)
     .into()
 }
