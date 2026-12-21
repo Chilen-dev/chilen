@@ -33,8 +33,8 @@ const PFP_IMAGE: &[u8] = include_bytes!("../../../resources/images/pfp.png");
 static PFP_HANDLE: LazyLock<Handle> = LazyLock::new(|| Handle::from_bytes(PFP_IMAGE));
 const BIO_TEXT: &str = "Hi, I'm tpaau - the dev behind Chilen!";
 const REPOSITORY_URL: &str = "https://github.com/tpaau/chilen";
-const WEBSITE_URL: &str = "https://tpaau.github.io/chilen/";
-const CONTACT_URL: &str = "https://tpaau.dev/#contact";
+const WEBSITE_URL: &str = "https://chilen.dev";
+const CONTACT_URL: &str = "https://tpaau.dev";
 static DEBUG_ENTRIES: LazyLock<Vec<Entry<'static>>> = LazyLock::new(|| {
     vec![
         Entry::new(*icons::COMMIT, "Commit hash", COMMIT),

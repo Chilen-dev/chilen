@@ -17,6 +17,7 @@ use crate::gui::{
     Chilen, EVENT_SENDER, LoadingState, WINDOW_MODE,
     dialog::{self, Dialog},
     main_view::{self},
+    onboarding,
     persistent_state, playback_view, settings,
 };
 
@@ -38,6 +39,7 @@ pub enum Message {
     PlaybackView(playback_view::Message),
     Dialog(dialog::Message),
     MainView(main_view::Message),
+    Onboarding(onboarding::Message),
     Event(Event),
     /// Opens a URL in the browser
     OpenURL(String),
@@ -84,6 +86,12 @@ impl From<dialog::Message> for Message {
 impl From<main_view::Message> for Message {
     fn from(message: main_view::Message) -> Self {
         Self::MainView(message)
+    }
+}
+
+impl From<onboarding::Message> for Message {
+    fn from(message: onboarding::Message) -> Self {
+        Self::Onboarding(message)
     }
 }
 
@@ -181,6 +189,9 @@ pub fn update(state: &mut Chilen, message: Message) -> Task<Message> {
         }
         Message::MainView(message) => {
             return main_view::update(state, message);
+        }
+        Message::Onboarding(message) => {
+            return onboarding::update(state, message);
         }
         Message::Event(event) => match event {
             Event::Backend(event) => match event {

@@ -4,6 +4,7 @@ mod font;
 mod formatter;
 mod icons;
 mod main_view;
+mod onboarding;
 pub(super) mod persistent_state;
 mod playback_view;
 mod settings;
@@ -107,12 +108,16 @@ pub struct Chilen {
     main_view: main_view::State,
     playback_view: playback_view::State,
     settings_state: settings::State,
+    /// The first-time setup screen, until the user finishes it.
+    onboarding: Option<onboarding::State>,
     host_theme_preference: Mode,
     persistent: persistent_state::State,
 }
 
 impl Chilen {
     fn new(settings: Settings, backend: Arc<Backend>) -> Self {
+        let setup =
+            (!crate::last_version::setup_finished()).then(|| onboarding::State::new(&backend));
         let mut state = Self {
             backend,
             dialog: Dialog::Loading(None),
@@ -122,6 +127,7 @@ impl Chilen {
             main_view: main_view::State::default(),
             playback_view: playback_view::State::default(),
             settings_state: settings::State::default(),
+            onboarding: setup,
             host_theme_preference: Mode::default(),
             persistent: persistent_state::State::load().unwrap_or_default(),
         };
@@ -168,6 +174,11 @@ impl Chilen {
     }
 
     fn view(state: &Chilen) -> Element<'_, Message> {
+        // While setup is active it replaces everything, dialogs included.
+        if let Some(setup) = &state.onboarding {
+            return onboarding::view(state, setup);
+        }
+
         let base_content = responsive(|size| {
             let compact = size.width
                 <= MAIN_MIN_WIDTH + PLAYBACK_DESIRED_WIDTH + navrail::CONTAINER_EXPANDED_MIN_WIDTH;

@@ -101,7 +101,11 @@ pub fn update(state: &mut Chilen, message: Message) -> Task<event_loop::Message>
                 _ => unreachable!(),
             }
         }
-        Message::ShowError(e) => state.dialog = Dialog::Error(e),
+        Message::ShowError(e) => match state.onboarding.as_mut() {
+            // The setup screen hides dialogs, so errors render inline on the current step.
+            Some(setup) => setup.inline_error = Some(e),
+            None => state.dialog = Dialog::Error(e),
+        },
         Message::ShowValueSeparatorsEditor => {
             state.dialog = Dialog::ValueSeparatorsEditor(state.settings.library.value_separators)
         }

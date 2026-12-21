@@ -1,6 +1,6 @@
-mod about;
-mod library;
-mod look_and_feel;
+pub(super) mod about;
+pub(super) mod library;
+pub(super) mod look_and_feel;
 mod playback;
 
 use std::sync::LazyLock;
@@ -275,7 +275,7 @@ pub(super) fn card_style(theme: &(impl ColorScheme + ?Sized)) -> card::Style {
     }
 }
 
-fn card_column<'a, Message>(
+pub(super) fn card_column<'a, Message>(
     content: Vec<(Interaction<'a, Message>, impl Into<Element<'a, Message>>)>,
     theme: &(impl ColorScheme + ?Sized),
 ) -> Element<'a, Message>

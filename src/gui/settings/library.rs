@@ -107,8 +107,12 @@ fn cover_format_card<'a>(
     )
 }
 
-fn source_picker<'a>(
+/// The music folder picker.
+pub fn source_picker<'a>(
     state: &'a Chilen,
+    label: impl IntoFragment<'a>,
+    description: impl IntoFragment<'a>,
+    on_press: event_loop::Message,
 ) -> (
     Interaction<'a, event_loop::Message>,
     Element<'a, event_loop::Message>,
@@ -116,8 +120,8 @@ fn source_picker<'a>(
     (
         Interaction::NonInteractive,
         labeled_control(
-            "Library source",
-            "Pick which folder Chilen should scan when looking for your music.",
+            label,
+            description,
             &state.theme,
             button(
                 button::Style::filled(&state.theme, Accent::Primary),
@@ -134,7 +138,7 @@ fn source_picker<'a>(
                 size.corner_radius.shape_morph = false;
                 size
             })
-            .on_press(Message::PickSourceDirectory.into()),
+            .on_press(on_press),
             true,
         ),
     )
@@ -313,7 +317,12 @@ fn purge_cover_card<'a>(
 pub fn view<'a>(state: &'a Chilen) -> Element<'a, event_loop::Message> {
     let main_section = card_column(
         vec![
-            source_picker(state),
+            source_picker(
+                state,
+                "Library source",
+                "Pick which folder Chilen should scan when looking for your music.",
+                Message::PickSourceDirectory.into(),
+            ),
             library_info(state),
             value_separators(state),
             reload_section(state),

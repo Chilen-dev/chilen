@@ -1,3 +1,4 @@
+pub mod appearance_picker;
 pub mod artist_chip;
 pub mod cover_image;
 pub mod icon_shape;

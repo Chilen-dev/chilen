@@ -1,5 +1,6 @@
 mod argparse;
 mod gui;
+mod last_version;
 pub mod settings;
 use std::{
     num::NonZero,
