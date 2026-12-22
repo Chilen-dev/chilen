@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Chilen
+GenericName=Music Player
+Comment=Fully offline, blazingly fast music player for your library
+Exec=chilen
+Icon=dev.tpaau.Chilen
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;player;audio;library;offline;
+StartupNotify=true
+StartupWMClass=dev.tpaau.Chilen

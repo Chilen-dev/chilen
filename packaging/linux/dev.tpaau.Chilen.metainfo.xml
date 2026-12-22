@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.tpaau.Chilen</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Chilen</name>
+  <summary>Fully offline, blazingly fast music player for your library</summary>
+  <description>
+    <p>
+      Chilen plays the music you already own. It indexes your library locally, works fully
+      offline and integrates with the desktop.
+    </p>
+    <ul>
+      <li>Works fully offline</li>
+      <li>Fast local library indexing</li>
+      <li>Support for a wide range of audio codecs</li>
+      <li>Material Design 3 interface</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">dev.tpaau.Chilen.desktop</launchable>
+  <provides>
+    <binary>chilen</binary>
+  </provides>
+  <url type="homepage">https://chilen.dev</url>
+  <url type="vcs-browser">https://github.com/Chilen-dev/chilen</url>
+  <url type="bugtracker">https://github.com/Chilen-dev/chilen/issues</url>
+  <developer id="dev.tpaau">
+    <name>tpaau</name>
+  </developer>
+  <content_rating type="oars-1.1" />
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/Chilen-dev/chilen/main/showcase/chilen-screenshot.jpg</image>
+      <caption>The library view</caption>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="1.0.0" date="2026-12-24" />
+  </releases>
+</component>

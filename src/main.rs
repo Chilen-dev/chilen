@@ -32,7 +32,7 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 const COMMIT: &str = env!("APP_GIT_COMMIT");
 
 const APP_NAME: &str = "Chilen";
-#[cfg(feature = "mpris")]
+// The Wayland app id and the MPRIS identifier. Must match the packaged desktop file name.
 const APP_ID: &str = "dev.tpaau.Chilen";
 
 static DATA_DIR: LazyLock<Arc<RwLock<Option<PathBuf>>>> =

@@ -1,5 +1,6 @@
 /target
 /vault
+/packaging/.selftest/
 
 .devenv
 .direnv
