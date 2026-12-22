@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           chilen-git
-Version:        0.1.0
+Version:        1.0.0
 Release:        1.git%{?dist}
 Summary:        Fully offline, blazingly fast music player for your library
 
