@@ -209,7 +209,7 @@ jobs:
             v*|[0-9]*) sed "s|@TAG@|$GITHUB_REF_NAME|" ;;
             *) sed '/@TAG@/d' ;;
           esac < packaging/flatpak/dev.tpaau.Chilen.yml > "$RUNNER_TEMP/chilen.yml"
-          flatpak-builder --force-clean --disable-rofiles-fallback \
+          flatpak-builder --force-clean --disable-rofiles-fuse \
             --repo="$RUNNER_TEMP/repo" "$RUNNER_TEMP/build" "$RUNNER_TEMP/chilen.yml"
           flatpak build-bundle "$RUNNER_TEMP/repo" "$RUNNER_TEMP/chilen.flatpak" dev.tpaau.Chilen
           mkdir -p dist
