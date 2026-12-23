@@ -201,13 +201,13 @@ jobs:
             org.gnome.Platform//51 org.gnome.Sdk//51
 
       # The manifest pins the source to the pushed tag; on manual runs (no tag)
-      # the tag line is dropped and the default branch is built instead.
+      # the pin becomes a branch, since a bare git source defaults to "master".
       - name: Build
         run: |
           version=${{ needs.meta.outputs.version }}
           case "$GITHUB_REF_NAME" in
             v*|[0-9]*) sed "s|@TAG@|$GITHUB_REF_NAME|" ;;
-            *) sed '/@TAG@/d' ;;
+            *) sed 's|tag: "@TAG@"|branch: '"$GITHUB_REF_NAME"'|' ;;
           esac < packaging/flatpak/dev.tpaau.Chilen.yml > "$RUNNER_TEMP/chilen.yml"
           flatpak-builder --force-clean --disable-rofiles-fuse \
             --repo="$RUNNER_TEMP/repo" "$RUNNER_TEMP/build" "$RUNNER_TEMP/chilen.yml"

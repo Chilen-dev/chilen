@@ -1,5 +1,6 @@
 # Flatpak manifest for Chilen.
-# release.yml substitutes @TAG@ with the pushed tag before building.
+# release.yml substitutes @TAG@ with the pushed tag; a manual (untagged) run
+# swaps the pin to the branch being built instead.
 app-id: dev.tpaau.Chilen
 # GNOME's SDK (unlike freedesktop's) ships rustc + cargo; Platform is a
 # superset of freedesktop.Platform, so the app's own deps stay satisfied.

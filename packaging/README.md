@@ -26,8 +26,8 @@ cargo build --release --features linux
 ## Flatpak
 
 `flatpak/dev.tpaau.Chilen.yml` is the app manifest. On a tag build,
-`release.yml` substitutes `@TAG@` with the tag; a dry run drops the tag line
-and builds the default branch. Locally, generate a working copy that builds
+`release.yml` substitutes `@TAG@` with the tag; a manual run swaps the pin to
+the branch being built. Locally, generate a working copy that builds
 your checkout instead:
 
 ```sh
