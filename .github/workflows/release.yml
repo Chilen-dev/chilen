@@ -111,10 +111,19 @@ jobs:
           ./packaging/build-deb.sh target/release/chilen "$version" "${{ matrix.deb_arch }}" dist/
           ./packaging/build-rpm.sh target/release/chilen "$version" dist/
 
+      # GitHub always zips uploads, so we have to split those
       - uses: actions/upload-artifact@v4
         with:
-          name: packages-${{ matrix.arch }}
-          path: dist/*
+          name: tar-${{ matrix.arch }}
+          path: dist/*.tar.xz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb-${{ matrix.deb_arch }}
+          path: dist/*.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm-${{ matrix.arch }}
+          path: dist/*.rpm
 
   appimage:
     name: AppImage (${{ matrix.arch }})
@@ -133,7 +142,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: packages-${{ matrix.arch }}
+          name: tar-${{ matrix.arch }}
           path: packages
 
       - name: Unpack binary
