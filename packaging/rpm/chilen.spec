@@ -14,6 +14,7 @@ URL:            https://chilen.dev
 # Ubuntu's rpmbuild has no soname-to-package dependency generator.
 AutoReqProv:    no
 Requires:       alsa-lib
+Requires:       libxkbcommon
 
 %description
 Chilen plays the music files you already own. It indexes your library locally and works

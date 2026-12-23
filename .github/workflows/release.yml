@@ -1,0 +1,249 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*', '[0-9]*']
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  DEPS_APT: libasound2-dev
+
+jobs:
+  meta:
+    name: Meta
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+
+      # Version comes from Cargo.toml; a pushed tag must match it.
+      - name: Read and check version
+        id: version
+        run: |
+          version=$(awk -F'"' '/^version = /{print $2; exit}' Cargo.toml)
+          case "$GITHUB_REF_NAME" in
+            v*|[0-9]*)
+              if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+                echo "Tag $GITHUB_REF_NAME does not match Cargo.toml version $version"
+                exit 1
+              fi
+              ;;
+          esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  # The release must not start while CI for the tagged commit is red.
+  gate:
+    name: Wait for CI
+    needs: meta
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Wait for CI on this commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Under act there is no GitHub to ask; the local run is the check.
+          if [ "${ACT:-}" = "true" ]; then
+            echo "act run: skipping CI gate"
+            exit 0
+          fi
+          command -v jq >/dev/null || { echo "jq is required"; exit 1; }
+          for i in $(seq 1 90); do
+            if ! runs=$(gh run list --commit "$GITHUB_SHA" --workflow CI --event push \
+                --json status,conclusion); then
+              echo "attempt $i: gh query failed; sleeping 30s"
+              sleep 30
+              continue
+            fi
+            total=$(printf '%s' "$runs" | jq 'length')
+            pending=$(printf '%s' "$runs" | jq '[.[] | select(.status != "completed")] | length')
+            if [ "$total" -eq 0 ] || [ "$pending" -gt 0 ]; then
+              echo "attempt $i: $total CI run(s), $pending pending; sleeping 30s"
+              sleep 30
+              continue
+            fi
+            bad=$(printf '%s' "$runs" | jq -r '.[] | select(.conclusion != "success") | .conclusion' | head -1)
+            if [ -n "$bad" ]; then
+              echo "CI finished with: $bad"
+              exit 1
+            fi
+            echo "CI green"
+            exit 0
+          done
+          echo "Timed out waiting for CI"
+          exit 1
+
+  package:
+    name: Package (${{ matrix.arch }})
+    needs: [meta, gate]
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+            deb_arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+            deb_arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y "${{ env.DEPS_APT }}" rpm
+
+      - name: Update Rust
+        run: rustup update stable && rustup default stable
+
+      - name: Build the project
+        run: cargo build --release --features linux
+
+      - name: Build packages
+        run: |
+          version=${{ needs.meta.outputs.version }}
+          ./packaging/build-tar.sh target/release/chilen "$version" "${{ matrix.arch }}" dist/
+          ./packaging/build-deb.sh target/release/chilen "$version" "${{ matrix.deb_arch }}" dist/
+          ./packaging/build-rpm.sh target/release/chilen "$version" dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.arch }}
+          path: dist/*
+
+  appimage:
+    name: AppImage (${{ matrix.arch }})
+    needs: [meta, package]
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages-${{ matrix.arch }}
+          path: packages
+
+      - name: Unpack binary
+        run: |
+          version=${{ needs.meta.outputs.version }}
+          name="chilen-$version-linux-${{ matrix.arch }}"
+          tar -xJf "packages/$name.tar.xz" -C "$RUNNER_TEMP"
+          echo "BIN=$RUNNER_TEMP/$name/bin/chilen" >> "$GITHUB_ENV"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y desktop-file-utils file patchelf
+
+      - name: Download linuxdeploy
+        run: |
+          curl -fsSL -o linuxdeploy.AppImage \
+            "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-${{ matrix.arch }}.AppImage"
+          chmod +x linuxdeploy.AppImage
+
+      # APPIMAGE_EXTRACT_AND_RUN skips FUSE, NO_STRIP keeps the build from
+      # failing on linuxdeploy's strip step.
+      - name: Build AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+          NO_STRIP: 'true'
+        run: |
+          version=${{ needs.meta.outputs.version }}
+          ./linuxdeploy.AppImage --appdir AppDir \
+            -e "$BIN" \
+            -d packaging/linux/dev.tpaau.Chilen.desktop \
+            -i packaging/icons/dev.tpaau.Chilen.svg \
+            -o appimage
+          mkdir -p dist
+          mv ./*.AppImage "dist/chilen-$version-linux-${{ matrix.arch }}.AppImage"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appimage-${{ matrix.arch }}
+          path: dist/*
+
+  flatpak:
+    name: Flatpak (${{ matrix.arch }})
+    needs: [meta, gate]
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install flatpak
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --if-not-exists --user flathub \
+            https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive -y flathub \
+            org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08
+
+      # The manifest pins the source to the pushed tag; on manual runs (no tag)
+      # the tag line is dropped and the default branch is built instead.
+      - name: Build
+        run: |
+          version=${{ needs.meta.outputs.version }}
+          case "$GITHUB_REF_NAME" in
+            v*|[0-9]*) sed "s|@TAG@|$GITHUB_REF_NAME|" ;;
+            *) sed '/@TAG@/d' ;;
+          esac < packaging/flatpak/dev.tpaau.Chilen.yml > "$RUNNER_TEMP/chilen.yml"
+          flatpak-builder --force-clean --disable-rofiles-fallback \
+            --repo="$RUNNER_TEMP/repo" "$RUNNER_TEMP/build" "$RUNNER_TEMP/chilen.yml"
+          flatpak build-bundle "$RUNNER_TEMP/repo" "$RUNNER_TEMP/chilen.flatpak" dev.tpaau.Chilen
+          mkdir -p dist
+          mv "$RUNNER_TEMP/chilen.flatpak" "dist/chilen-$version-linux-${{ matrix.arch }}.flatpak"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak-${{ matrix.arch }}
+          path: dist/*
+
+  release:
+    name: Release
+    needs: [meta, package, appimage, flatpak]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*'
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* \
+              --title "$GITHUB_REF_NAME" --generate-notes
+          fi

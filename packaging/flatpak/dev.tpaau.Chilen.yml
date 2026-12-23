@@ -1,0 +1,35 @@
+# Flatpak manifest for Chilen.
+# release.yml substitutes @TAG@ with the pushed tag before building.
+app-id: dev.tpaau.Chilen
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: chilen
+
+finish-args:
+  # v1: the whole host so any music folder works; narrow to xdg-music later.
+  - --filesystem=host
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=dri
+  - --device=all
+  - --own-name=org.mpris.MediaPlayer2.dev.tpaau.Chilen
+
+modules:
+  - name: chilen
+    buildsystem: simple
+    # Network for cargo until crate sources are vendored for Flathub.
+    build-args:
+      - --share=network
+    build-commands:
+      - cargo build --release --locked --features linux
+      - install -Dm755 target/release/chilen /app/bin/chilen
+      - install -Dm644 packaging/linux/dev.tpaau.Chilen.desktop /app/share/applications/dev.tpaau.Chilen.desktop
+      - install -Dm644 packaging/icons/dev.tpaau.Chilen.svg /app/share/icons/hicolor/scalable/apps/dev.tpaau.Chilen.svg
+      - install -Dm644 packaging/linux/dev.tpaau.Chilen.metainfo.xml /app/share/metainfo/dev.tpaau.Chilen.metainfo.xml
+    sources:
+      - type: git
+        url: https://github.com/Chilen-dev/chilen.git
+        tag: "@TAG@"
