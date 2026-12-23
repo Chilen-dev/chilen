@@ -111,18 +111,17 @@ jobs:
           ./packaging/build-deb.sh target/release/chilen "$version" "${{ matrix.deb_arch }}" dist/
           ./packaging/build-rpm.sh target/release/chilen "$version" dist/
 
-      # GitHub always zips uploads, so we have to split those
       - uses: actions/upload-artifact@v4
         with:
-          name: tar-${{ matrix.arch }}
+          name: chilen-${{ needs.meta.outputs.version }}-${{ matrix.arch }}.tar.xz
           path: dist/*.tar.xz
       - uses: actions/upload-artifact@v4
         with:
-          name: deb-${{ matrix.deb_arch }}
+          name: chilen-${{ needs.meta.outputs.version }}-${{ matrix.deb_arch }}.deb
           path: dist/*.deb
       - uses: actions/upload-artifact@v4
         with:
-          name: rpm-${{ matrix.arch }}
+          name: chilen-${{ needs.meta.outputs.version }}-${{ matrix.arch }}.rpm
           path: dist/*.rpm
 
   appimage:
@@ -142,7 +141,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: tar-${{ matrix.arch }}
+          name: chilen-${{ needs.meta.outputs.version }}-${{ matrix.arch }}.tar.xz
           path: packages
 
       - name: Unpack binary
@@ -182,7 +181,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: appimage-${{ matrix.arch }}
+          name: chilen-${{ needs.meta.outputs.version }}-${{ matrix.arch }}.AppImage
           path: dist/*
 
   flatpak:
@@ -226,7 +225,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: flatpak-${{ matrix.arch }}
+          name: chilen-${{ needs.meta.outputs.version }}-${{ matrix.arch }}.flatpak
           path: dist/*
 
   release:
