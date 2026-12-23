@@ -168,7 +168,8 @@ jobs:
             -i packaging/icons/dev.tpaau.Chilen.svg \
             -o appimage
           mkdir -p dist
-          mv ./*.AppImage "dist/chilen-$version-linux-${{ matrix.arch }}.AppImage"
+          find . -maxdepth 1 -name '*.AppImage' ! -name 'linuxdeploy*' \
+            -exec mv {} "dist/chilen-$version-linux-${{ matrix.arch }}.AppImage" \;
 
       - uses: actions/upload-artifact@v4
         with:
