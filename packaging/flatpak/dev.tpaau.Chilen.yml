@@ -1,9 +1,11 @@
 # Flatpak manifest for Chilen.
 # release.yml substitutes @TAG@ with the pushed tag before building.
 app-id: dev.tpaau.Chilen
-runtime: org.freedesktop.Platform
-runtime-version: '26.08'
-sdk: org.freedesktop.Sdk
+# GNOME's SDK (unlike freedesktop's) ships rustc + cargo; Platform is a
+# superset of freedesktop.Platform, so the app's own deps stay satisfied.
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
 command: chilen
 
 finish-args:
@@ -21,10 +23,17 @@ modules:
   - name: chilen
     buildsystem: simple
     # Network for cargo until crate sources are vendored for Flathub.
-    build-args:
-      - --share=network
+    build-options:
+      build-args:
+        - --share=network
+      env:
+        CARGO_HOME: /run/build/chilen/.cargo
+        RUSTUP_HOME: /run/build/chilen/.rustup
     build-commands:
-      - cargo build --release --locked --features linux
+      # No Rust toolchain ships in the GNOME SDK; bootstrap a minimal one.
+      - curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --no-modify-path
+      - echo "pwd=[$(pwd)] HOME=[$HOME] CARGO_HOME=[$CARGO_HOME]" ; ls -la "$CARGO_HOME/bin" 2>&1 || true
+      - PATH="$CARGO_HOME/bin:$PATH" cargo build --release --locked --features linux
       - install -Dm755 target/release/chilen /app/bin/chilen
       - install -Dm644 packaging/linux/dev.tpaau.Chilen.desktop /app/share/applications/dev.tpaau.Chilen.desktop
       - install -Dm644 packaging/icons/dev.tpaau.Chilen.svg /app/share/icons/hicolor/scalable/apps/dev.tpaau.Chilen.svg

@@ -22,3 +22,27 @@ cargo build --release --features linux
 ./packaging/build-deb.sh target/release/chilen 1.0.0 amd64 dist/
 ./packaging/build-rpm.sh target/release/chilen 1.0.0 dist/
 ```
+
+## Flatpak
+
+`flatpak/dev.tpaau.Chilen.yml` is the app manifest. On a tag build,
+`release.yml` substitutes `@TAG@` with the tag; a dry run drops the tag line
+and builds the default branch. Locally, generate a working copy that builds
+your checkout instead:
+
+```sh
+sed -e 's|- type: git|- type: dir|' \
+    -e 's|url: https://github.com/Chilen-dev/chilen.git|path: ../..|' \
+    -e '/tag: "@TAG@"/d' \
+    packaging/flatpak/dev.tpaau.Chilen.yml > packaging/flatpak/local.yml
+flatpak-builder --user --install --force-clean ~/flatpak-build packaging/flatpak/local.yml
+```
+
+Note that running this inside a container causes SELinux labels to get messed up, so you won't be
+able to run the installed package on the host. Run the `flatpak-builder` command on the host to
+prevent this.
+
+You can also relabel the installation:
+```sh
+restorecon -RFv ~/.local/share/flatpak/app/dev.tpaau.Chilen
+```

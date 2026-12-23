@@ -197,7 +197,7 @@ jobs:
           flatpak remote-add --if-not-exists --user flathub \
             https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user --noninteractive -y flathub \
-            org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08
+            org.gnome.Platform//51 org.gnome.Sdk//51
 
       # The manifest pins the source to the pushed tag; on manual runs (no tag)
       # the tag line is dropped and the default branch is built instead.
