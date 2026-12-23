@@ -222,17 +222,20 @@ pub fn start(settings: Settings, backend: Arc<Backend>) -> iced::Result {
     #[cfg(feature = "cjk-fonts")]
     let app = app.font(font::BYTES_REGULAR_CJK).font(font::BYTES_BOLD_CJK);
 
-    // Without this the window has an empty app id, so docks cannot match it to the
-    // packaged desktop file.
-    let mut window_settings = window::Settings::default();
-    window_settings.min_size = Some(iced::Size {
-        width: TOTAL_MIN_WIDTH,
-        height: MIN_HEIGHT,
-    });
-    #[cfg(target_os = "linux")]
-    {
-        window_settings.platform_specific.application_id = crate::APP_ID.to_owned();
-    }
+    let window_settings = window::Settings {
+        min_size: Some(iced::Size {
+            width: TOTAL_MIN_WIDTH,
+            height: MIN_HEIGHT,
+        }),
+        // Without this the window has an empty app id, so docks cannot match it to the
+        // packaged desktop file.
+        #[cfg(target_os = "linux")]
+        platform_specific: window::settings::PlatformSpecific {
+            application_id: crate::APP_ID.to_owned(),
+            ..window::settings::PlatformSpecific::default()
+        },
+        ..Default::default()
+    };
 
     app.title(APP_NAME)
         .default_font(Font::with_name(font::NAME))
