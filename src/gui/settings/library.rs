@@ -455,15 +455,7 @@ pub fn update(state: &mut Chilen, message: Message) -> Task<event_loop::Message>
                     return Task::done(dialog::Message::ShowError(msg).into());
                 }
 
-                if let Err(e) = state.backend.library.config.set_music_dir(path.clone()) {
-                    error!("Couldn't apply the library source directory: {e}");
-                    return Task::done(
-                        dialog::Message::ShowError(format!(
-                            "Couldn't apply the library source directory: {e}"
-                        ))
-                        .into(),
-                    );
-                }
+                state.backend.library.config.set_music_dir(path.clone());
                 state.settings.library.library_source = path;
 
                 // The setup screen indexes right away, so its stats show what the
