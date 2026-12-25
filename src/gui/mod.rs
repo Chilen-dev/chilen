@@ -74,6 +74,9 @@ const TOTAL_MIN_WIDTH: f32 =
 // TODO: Should be calculated dynamically based on the window width
 const MIN_HEIGHT: f32 = 1000.0;
 
+const DEFAULT_WIDTH: f32 = 1024.0;
+const DEFAULT_HEIGHT: f32 = 768.0;
+
 pub(super) fn event_sender_initialized() -> bool {
     EVENT_SENDER.read().unwrap().is_some()
 }
@@ -223,6 +226,12 @@ pub fn start(settings: Settings, backend: Arc<Backend>) -> iced::Result {
     let app = app.font(font::BYTES_REGULAR_CJK).font(font::BYTES_BOLD_CJK);
 
     let window_settings = window::Settings {
+        // Compositors only enforce `min_size` on interactive resizes, so the startup size must
+        // never be lower than it
+        size: iced::Size {
+            width: DEFAULT_WIDTH.max(TOTAL_MIN_WIDTH),
+            height: DEFAULT_HEIGHT.max(MIN_HEIGHT),
+        },
         min_size: Some(iced::Size {
             width: TOTAL_MIN_WIDTH,
             height: MIN_HEIGHT,
