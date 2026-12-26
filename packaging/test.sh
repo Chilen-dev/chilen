@@ -21,16 +21,16 @@ run() {
 }
 
 echo "== tar =="
-./packaging/build-tar.sh "$out/stub" 1.0.0 x86_64 "$out"
-tar -tJf "$out/chilen-1.0.0-linux-x86_64.tar.xz" | grep -q "bin/chilen$"
+./packaging/build-tar.sh "$out/stub" 1.0.1 x86_64 "$out"
+tar -tJf "$out/chilen-1.0.1-linux-x86_64.tar.xz" | grep -q "bin/chilen$"
 
 deb_block=$(cat <<'EOF'
 set -eu
 export DEBIAN_FRONTEND=noninteractive
 arch=$(dpkg --print-architecture)
-./packaging/build-deb.sh packaging/.selftest/stub 1.0.0 "$arch" packaging/.selftest
+./packaging/build-deb.sh packaging/.selftest/stub 1.0.1 "$arch" packaging/.selftest
 apt-get update -qq
-apt-get install -y -qq "./packaging/.selftest/chilen_1.0.0_${arch}.deb"
+apt-get install -y -qq "./packaging/.selftest/chilen_1.0.1_${arch}.deb"
 apt-get install -y -qq desktop-file-utils
 test -x /usr/bin/chilen
 test -f /usr/share/applications/dev.tpaau.Chilen.desktop
@@ -45,7 +45,7 @@ run ubuntu:24.04 "$deb_block"
 rpm_block=$(cat <<'EOF'
 set -eu
 dnf -y install rpm-build
-./packaging/build-rpm.sh packaging/.selftest/stub 1.0.0 packaging/.selftest
+./packaging/build-rpm.sh packaging/.selftest/stub 1.0.1 packaging/.selftest
 pkg=$(ls packaging/.selftest/chilen-*.rpm)
 rpm -qp --requires "$pkg"
 rpm -qp --list "$pkg"
