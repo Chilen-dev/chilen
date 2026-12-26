@@ -1,18 +1,18 @@
 //! The square album art of the expanded playback column.
 
-use iced::{Element, Length};
+use iced::{Alignment, Element, Length};
 use iced_m3::theme::ColorScheme;
-use iced_widget::{container, responsive};
+use iced_widget::container;
 
 use crate::gui::{
-    Chilen, ROUNDING_LARGE,
-    event_loop::Message,
-    icons,
-    widget::cover_image::CoverImage,
+    Chilen, ROUNDING_LARGE, event_loop::Message, icons, widget::cover_image::CoverImage,
 };
 
-pub(super) fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
-    container(responsive(|size| square(state, size.width).into())).height(Length::Shrink)
+pub(super) fn view<'a>(state: &'a Chilen, size: f32) -> Element<'a, Message> {
+    container(square(state, size))
+        .width(Length::Fill)
+        .height(Length::Shrink)
+        .align_x(Alignment::Center)
         .into()
 }
 

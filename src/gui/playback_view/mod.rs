@@ -82,18 +82,18 @@ impl State {
     }
 }
 
-/// Height the expanded layout needs below the square cover: the title block, seek and
-/// transport controls, a minimal queue/lyrics panel and the spacings between them.
-/// Estimated against the current widgets; nudge it if the collapse point feels off.
-const MIN_STACK_BELOW_COVER: f32 = 540.0;
+/// Height the expanded layout needs below the cover.
+const MIN_STACK_BELOW_COVER: f32 = 590.0;
+/// Smallest cover the expanded layout keeps before collapsing into the item.
+const MIN_COVER_SIZE: f32 = 220.0;
 
 pub fn view<'a>(state: &'a Chilen, width: f32) -> Element<'a, event_loop::Message> {
-    // Too little height for the cover, controls and tabs stacked
     let content = responsive(|size| {
-        let collapsed = size.height < size.width + MIN_STACK_BELOW_COVER;
+        let cover_size = size.width.min(size.height - MIN_STACK_BELOW_COVER);
+        let collapsed = cover_size < MIN_COVER_SIZE;
 
         column![
-            playback_control::view(state, collapsed),
+            playback_control::view(state, collapsed, cover_size),
             (!collapsed).then_some(bottom_panel::view(state)),
         ]
         .spacing(SPACING_REGULAR)

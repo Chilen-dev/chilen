@@ -34,11 +34,11 @@ use crate::gui::{
     widget::{menu_button::MenuButton, wrappers::marquee},
 };
 
-pub fn view<'a>(state: &'a Chilen, collapsed: bool) -> Element<'a, Message> {
+pub fn view<'a>(state: &'a Chilen, collapsed: bool, cover_size: f32) -> Element<'a, Message> {
     let media: Element<'_, Message> = if collapsed {
         super::item::view(state)
     } else {
-        super::cover::view(state)
+        super::cover::view(state, cover_size)
     };
 
     let current_track = state.backend.player.current_track();
