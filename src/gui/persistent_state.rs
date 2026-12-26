@@ -76,6 +76,8 @@ impl From<RecentFavorite> for RecentFavoriteStored {
 pub struct State {
     pub sidebar_opened: bool,
     pub playback_tab: playback_view::Tab,
+    /// The collapsed playback item's page (art, queue or lyrics).
+    pub item_tab: playback_view::ItemTab,
     /// Recently played cards, rebuilt from the backend's statistics (runtime only).
     recent_items: Vec<LibraryItem>,
     /// The queue source [`Self::recent_items`] was last rebuilt for: a difference means
@@ -92,6 +94,7 @@ impl Default for State {
         Self {
             sidebar_opened: true,
             playback_tab: playback_view::Tab::default(),
+            item_tab: playback_view::ItemTab::default(),
             recent_items: Vec::new(),
             recent_source: None,
             favorites_restored: false,
@@ -105,6 +108,9 @@ impl Default for State {
 struct StoredState {
     sidebar_opened: bool,
     playback_tab: playback_view::Tab,
+    /// Added in 1.0.1
+    #[serde(default)]
+    item_tab: playback_view::ItemTab,
     tracked_favorites: Vec<RecentFavoriteStored>,
 }
 
@@ -113,6 +119,7 @@ impl From<State> for StoredState {
         Self {
             sidebar_opened: value.sidebar_opened,
             playback_tab: value.playback_tab,
+            item_tab: value.item_tab,
             tracked_favorites: value
                 .tracked_favorites
                 .into_iter()
@@ -129,6 +136,7 @@ impl State {
         Self {
             sidebar_opened: stored.sidebar_opened,
             playback_tab: stored.playback_tab,
+            item_tab: stored.item_tab,
             ..Self::default()
         }
     }

@@ -71,8 +71,7 @@ const MAIN_MIN_WIDTH: f32 = 450.0;
 const PLAYBACK_MIN_WIDTH: f32 = 320.0;
 const TOTAL_MIN_WIDTH: f32 =
     MAIN_MIN_WIDTH + PLAYBACK_MIN_WIDTH + navrail::CONTAINER_COLLAPSED_WIDTH;
-// TODO: Should be calculated dynamically based on the window width
-const MIN_HEIGHT: f32 = 1000.0;
+const MIN_HEIGHT: f32 = 680.0;
 
 const DEFAULT_WIDTH: f32 = 1024.0;
 const DEFAULT_HEIGHT: f32 = 768.0;

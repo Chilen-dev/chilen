@@ -18,10 +18,10 @@ use iced_m3::{
         slider, standard_button_group,
     },
 };
-use iced_widget::{column, container, mouse_area, responsive, row, space, text};
+use iced_widget::{column, mouse_area, row, space, text};
 
 use crate::gui::{
-    Chilen, ROUNDING_LARGE, SPACING_REGULAR, SPACING_SMALL, SPACING_SMALLER, dialog,
+    Chilen, SPACING_REGULAR, SPACING_SMALL, SPACING_SMALLER, dialog,
     event_loop::{Message, library},
     font::{self, bold_text},
     formatter::{UNKNOWN_TRACK_DURATION, format_track_duration},
@@ -31,32 +31,15 @@ use crate::gui::{
         top_view::{self, TopView},
     },
     playback_view,
-    widget::{cover_image::CoverImage, menu_button::MenuButton, wrappers::marquee},
+    widget::{menu_button::MenuButton, wrappers::marquee},
 };
 
-pub fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
-    let cover = container(responsive(|size| {
-        let cover_size = size.width;
-        let image_path = state
-            .backend
-            .player
-            .current_track()
-            .and_then(|t| state.backend.covers.fetch_high_res(t));
-
-        CoverImage {
-            image_path,
-            icon: *icons::MUSIC_NOTE,
-            icon_size: cover_size / 4.0,
-            icon_color: state.theme.on_surface_variant(),
-            container_color: state.theme.surface_container_high(),
-            radius: ROUNDING_LARGE.into(),
-            opacity: 1.0,
-            width: cover_size.into(),
-            height: cover_size.into(),
-        }
-        .into()
-    }))
-    .height(Length::Shrink);
+pub fn view<'a>(state: &'a Chilen, collapsed: bool) -> Element<'a, Message> {
+    let media: Element<'_, Message> = if collapsed {
+        super::item::view(state)
+    } else {
+        super::cover::view(state)
+    };
 
     let current_track = state.backend.player.current_track();
     let title = if let Some(track) = current_track.as_ref() {
@@ -452,7 +435,7 @@ pub fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
     .align_x(Alignment::Center);
 
     column![
-        cover,
+        media,
         content,
         column![slider_stuff, buttons].spacing(SPACING_REGULAR)
     ]

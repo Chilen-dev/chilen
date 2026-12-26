@@ -1,11 +1,13 @@
 mod bottom_panel;
+mod cover;
+mod item;
 mod playback_control;
 
 use std::time::Duration;
 
 use iced::{Element, Padding, Task};
 use iced_m3::theme::ColorScheme;
-use iced_widget::{column, container};
+use iced_widget::{column, container, responsive};
 use log::warn;
 use serde::{Deserialize, Serialize};
 
@@ -23,6 +25,8 @@ pub enum Message {
     SetPlayerPosition(Duration),
     OpenLyrics,
     OpenQueue,
+    ShowItemTab(ItemTab),
+    ItemHovered(bool),
     PlayTrack(usize),
     TrackButtonPoppedIn(usize),
     TrackButtonPoppedOut(usize),
@@ -31,12 +35,20 @@ pub enum Message {
     ToggleMainMenu,
 }
 
-// TODO: Save the last opened tab
 #[derive(Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Tab {
     Lyrics,
     #[default]
     Queue,
+}
+
+/// The page shown by the collapsed playback item.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ItemTab {
+    #[default]
+    Art,
+    Queue,
+    Lyrics,
 }
 
 /// A seek the user has committed to (drag or release) that the backend has not applied yet.
@@ -57,6 +69,9 @@ pub struct State {
     pub main_menu_opened: bool,
     pub visible_tracks: Vec<bool>,
     pub button_menu: Option<usize>,
+    /// Whether the whole collapsed item is under the cursor, which shows the bar.
+    /// The page itself is `persistent.item_tab` so it survives restarts.
+    pub item_hovered: bool,
 }
 
 impl State {
@@ -66,15 +81,29 @@ impl State {
     }
 }
 
+/// Height the expanded layout needs below the square cover: the title block, seek and
+/// transport controls, a minimal queue/lyrics panel and the spacings between them.
+/// Estimated against the current widgets; nudge it if the collapse point feels off.
+const MIN_STACK_BELOW_COVER: f32 = 540.0;
+
 pub fn view<'a>(state: &'a Chilen, width: f32) -> Element<'a, event_loop::Message> {
-    // TODO: The queue should be put in a navigation bar with the track artwork for compact displays.
-    container(
-        column![playback_control::view(state), bottom_panel::view(state)].spacing(SPACING_REGULAR),
-    )
-    .style(|_| container::Style::default().background(state.theme.surface_container()))
-    .width(width)
-    .padding(Padding::from(VIEW_INNER_PADDING))
-    .into()
+    // Too little height for the cover, controls and tabs stacked
+    let content = responsive(|size| {
+        let collapsed = size.height < size.width + MIN_STACK_BELOW_COVER;
+
+        column![
+            playback_control::view(state, collapsed),
+            (!collapsed).then_some(bottom_panel::view(state)),
+        ]
+        .spacing(SPACING_REGULAR)
+        .into()
+    });
+
+    container(content)
+        .style(|_| container::Style::default().background(state.theme.surface_container()))
+        .width(width)
+        .padding(Padding::from(VIEW_INNER_PADDING))
+        .into()
 }
 
 pub fn update(state: &mut Chilen, message: Message) -> Task<event_loop::Message> {
@@ -177,6 +206,11 @@ pub fn update(state: &mut Chilen, message: Message) -> Task<event_loop::Message>
         Message::ToggleMainMenu => {
             state.playback_view.main_menu_opened = !state.playback_view.main_menu_opened
         }
+        Message::ShowItemTab(tab) => {
+            state.persistent.item_tab = tab;
+            state.save_persistent();
+        }
+        Message::ItemHovered(hovered) => state.playback_view.item_hovered = hovered,
     }
     Task::none()
 }

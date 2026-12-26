@@ -18,7 +18,7 @@ use crate::gui::{
     },
 };
 
-pub(super) fn view<'a>(state: &'a Chilen, additional_padding: f32) -> Element<'a, Message> {
+pub fn view<'a>(state: &'a Chilen, additional_padding: f32) -> Element<'a, Message> {
     if !state.backend.player.queue_empty() {
         let position = state.backend.player.queue_position();
 

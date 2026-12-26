@@ -10,10 +10,10 @@ use crate::gui::{
     Chilen, ROUNDING_LARGER, SPACING_REGULAR, event_loop::Message, icons, playback_view,
 };
 
-mod lyrics;
-mod queue;
+pub(super) mod lyrics;
+pub(super) mod queue;
 
-const PANEL_ROUNDING: f32 = ROUNDING_LARGER;
+pub(super) const PANEL_ROUNDING: f32 = ROUNDING_LARGER;
 const PANEL_PADDING: f32 = SPACING_REGULAR;
 
 pub fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
