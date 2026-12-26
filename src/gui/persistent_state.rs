@@ -78,6 +78,8 @@ pub struct State {
     pub playback_tab: playback_view::Tab,
     /// The collapsed playback item's page (art, queue or lyrics).
     pub item_tab: playback_view::ItemTab,
+    /// Whether the lyrics parse-error banner shows the full message instead of the short one.
+    pub lyrics_error_expanded: bool,
     /// Recently played cards, rebuilt from the backend's statistics (runtime only).
     recent_items: Vec<LibraryItem>,
     /// The queue source [`Self::recent_items`] was last rebuilt for: a difference means
@@ -95,6 +97,7 @@ impl Default for State {
             sidebar_opened: true,
             playback_tab: playback_view::Tab::default(),
             item_tab: playback_view::ItemTab::default(),
+            lyrics_error_expanded: false,
             recent_items: Vec::new(),
             recent_source: None,
             favorites_restored: false,
@@ -111,6 +114,9 @@ struct StoredState {
     /// Added in 1.0.1
     #[serde(default)]
     item_tab: playback_view::ItemTab,
+    /// Added in 1.0.1
+    #[serde(default)]
+    lyrics_error_expanded: bool,
     tracked_favorites: Vec<RecentFavoriteStored>,
 }
 
@@ -120,6 +126,7 @@ impl From<State> for StoredState {
             sidebar_opened: value.sidebar_opened,
             playback_tab: value.playback_tab,
             item_tab: value.item_tab,
+            lyrics_error_expanded: value.lyrics_error_expanded,
             tracked_favorites: value
                 .tracked_favorites
                 .into_iter()
@@ -137,6 +144,7 @@ impl State {
             sidebar_opened: stored.sidebar_opened,
             playback_tab: stored.playback_tab,
             item_tab: stored.item_tab,
+            lyrics_error_expanded: stored.lyrics_error_expanded,
             ..Self::default()
         }
     }

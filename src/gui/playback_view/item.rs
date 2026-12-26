@@ -38,7 +38,7 @@ pub(super) fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
     let content = container(match state.persistent.item_tab {
         ItemTab::Art => art(state),
         ItemTab::Queue => super::bottom_panel::queue::view(state, SPACING_SMALLER),
-        ItemTab::Lyrics => super::bottom_panel::lyrics::view(state, SPACING_SMALLER),
+        ItemTab::Lyrics => super::bottom_panel::lyrics::view(state),
     })
     .width(Length::Fill)
     .height(Length::Fill)

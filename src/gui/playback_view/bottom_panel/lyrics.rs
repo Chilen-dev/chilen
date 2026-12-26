@@ -7,15 +7,16 @@ use crate::gui::{
     Chilen, event_loop::Message, icons, playback_view, widget::icon_shape::IconShape,
 };
 
-pub fn view<'a>(state: &'a Chilen, lyrics_padding: f32) -> Element<'a, Message> {
+pub fn view<'a>(state: &'a Chilen) -> Element<'a, Message> {
     if let Some(track) = state.backend.player.current_track() {
         crate::gui::widget::lyrics::view(
             &state.theme,
             track.lyrics.clone(),
             state.backend.player.position(),
             &|position| playback_view::Message::SetPlayerPosition(position).into(),
-            lyrics_padding,
             state.settings.playback.show_lyrics_errors,
+            state.persistent.lyrics_error_expanded,
+            playback_view::Message::ToggleLyricsError.into(),
         )
     } else {
         center(

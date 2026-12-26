@@ -27,6 +27,7 @@ pub enum Message {
     OpenQueue,
     ShowItemTab(ItemTab),
     ItemHovered(bool),
+    ToggleLyricsError,
     PlayTrack(usize),
     TrackButtonPoppedIn(usize),
     TrackButtonPoppedOut(usize),
@@ -211,6 +212,10 @@ pub fn update(state: &mut Chilen, message: Message) -> Task<event_loop::Message>
             state.save_persistent();
         }
         Message::ItemHovered(hovered) => state.playback_view.item_hovered = hovered,
+        Message::ToggleLyricsError => {
+            state.persistent.lyrics_error_expanded = !state.persistent.lyrics_error_expanded;
+            state.save_persistent();
+        }
     }
     Task::none()
 }

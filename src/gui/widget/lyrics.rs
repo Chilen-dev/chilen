@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crate::gui::widget::temporary::scrollable;
+use crate::gui::{SPACING_SMALLER, widget::temporary::scrollable};
 use chilen_backend::music_lib::{
     Lyrics::{self},
     LyricsAccess, SyncedLyrics,
@@ -76,9 +76,12 @@ pub fn view<'a, Message: 'a + Clone>(
     lyrics: Option<chilen_backend::music_lib::Lyrics>,
     player_position: Duration,
     on_segment_pressed: &'a impl Fn(Duration) -> Message,
-    lyrics_padding: f32,
     show_errors: bool,
+    error_expanded: bool,
+    on_error_toggled: Message,
 ) -> Element<'a, Message> {
+    let padding = SPACING_SMALLER;
+
     if let Some(lyrics) = lyrics {
         match lyrics {
             Lyrics::Synced(lyrics) => container(
@@ -91,7 +94,7 @@ pub fn view<'a, Message: 'a + Clone>(
                 .style(|_, status| iced_m3::style::scrollable(status, theme))
                 .id("lyrics-synced"),
             )
-            .padding(lyrics_padding)
+            .padding(padding)
             .into(),
             Lyrics::Unsynced { reason, lyrics } => {
                 let lyrics = bold_text(lyrics)
@@ -108,23 +111,42 @@ pub fn view<'a, Message: 'a + Clone>(
                         .height(Length::Fill)
                         .width(Length::Fill),
                 )
-                .padding(padding::horizontal(lyrics_padding))
+                .padding(padding::horizontal(padding))
                 .into();
 
                 if show_errors && let chilen_backend::music_lib::LyricsError::Timestamp(e) = reason
                 {
-                    let message = format!(
-                        "These lyrics appear to be synchronized, but the timestamp order is incorrect. {e}. Showing lyrics without synchronization."
-                    );
+                    let (message, chevron, align_y, text_size) = if error_expanded {
+                        (
+                            format!(
+                                "These lyrics appear to be synchronized, but the timestamp order is incorrect. {e}. Showing lyrics without synchronization."
+                            ),
+                            *icons::EXPAND_MORE,
+                            Alignment::Start,
+                            font::SIZE_SMALL,
+                        )
+                    } else {
+                        (
+                            "Couldn't parse these lyrics".to_string(),
+                            *icons::EXPAND_LESS,
+                            Alignment::Center,
+                            font::SIZE_REGULAR,
+                        )
+                    };
+
                     let rounding = ROUNDING_REGULAR;
                     let dialog = container(
                         container(
                             row![
                                 icon_outlined(*icons::ERROR, icons::SIZE_LARGER)
                                     .color(theme.on_error()),
-                                text(message).size(font::SIZE_SMALL).color(theme.on_error()),
+                                text(message)
+                                    .size(text_size)
+                                    .color(theme.on_error())
+                                    .width(Length::Fill),
+                                icon_outlined(chevron, icons::SIZE_SMALL).color(theme.on_error()),
                             ]
-                            .align_y(Alignment::Center)
+                            .align_y(align_y)
                             .spacing(rounding),
                         )
                         .padding(SPACING_SMALL)
@@ -136,6 +158,9 @@ pub fn view<'a, Message: 'a + Clone>(
                                 .shadow(iced_m3::style::shadow(theme.shadow(), Elevation::Level2))
                         }),
                     );
+                    let dialog = mouse_area(dialog)
+                        .interaction(iced::mouse::Interaction::Pointer)
+                        .on_press(on_error_toggled);
                     column![scroll, dialog].spacing(SPACING_SMALL).into()
                 } else {
                     scroll
