@@ -25,7 +25,7 @@ use crate::gui::{
     event_loop::{Message, library},
     font::{self, bold_text},
     formatter::{UNKNOWN_TRACK_DURATION, format_track_duration},
-    icons,
+    icons::{self, icon_outlined},
     main_view::{
         self,
         top_view::{self, TopView},
@@ -434,10 +434,32 @@ pub fn view<'a>(state: &'a Chilen, collapsed: bool, cover_size: f32) -> Element<
     .spacing(SPACING_SMALL)
     .align_x(Alignment::Center);
 
+    // Thin player-volume slider: the icons at either end say what it controls.
+    let volume = state.backend.player.volume().get() as f32;
+    let volume_slider = row![
+        icon_outlined(*icons::VOLUME_DOWN, icons::SIZE_SMALL)
+            .color(state.theme.on_surface_variant()),
+        iced_m3::widget::slider(
+            0.0..=1.0,
+            volume,
+            move |value| playback_view::Message::SetVolume(value).into(),
+            slider::Style::new(&state.theme),
+        )
+        .size(slider::Size {
+            track_height: 4.0,
+            handle_height: 32.0,
+            corner_radius: 2.0,
+        })
+        .step(0.01_f32),
+        icon_outlined(*icons::VOLUME_UP, icons::SIZE_SMALL).color(state.theme.on_surface_variant()),
+    ]
+    .align_y(Alignment::Center)
+    .spacing(SPACING_SMALLER);
+
     column![
         media,
         content,
-        column![slider_stuff, buttons].spacing(SPACING_REGULAR)
+        column![slider_stuff, buttons, volume_slider].spacing(SPACING_REGULAR)
     ]
     .spacing(SPACING_REGULAR)
     .into()

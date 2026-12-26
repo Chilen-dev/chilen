@@ -70,6 +70,8 @@ pub static ROCKET_LAUNCH: LazyLock<char> = LazyLock::new(|| char::from_u32(0xeb9
 pub static VERIFIED_USER: LazyLock<char> = LazyLock::new(|| char::from_u32(0xe8e8).unwrap());
 pub static EXPAND_LESS: LazyLock<char> = LazyLock::new(|| char::from_u32(0xe5ce).unwrap());
 pub static EXPAND_MORE: LazyLock<char> = LazyLock::new(|| char::from_u32(0xe5cf).unwrap());
+pub static VOLUME_DOWN: LazyLock<char> = LazyLock::new(|| char::from_u32(0xe04d).unwrap());
+pub static VOLUME_UP: LazyLock<char> = LazyLock::new(|| char::from_u32(0xe050).unwrap());
 
 pub const SIZE_SMALLER: f32 = 16.0;
 pub const SIZE_SMALL: f32 = 20.0;

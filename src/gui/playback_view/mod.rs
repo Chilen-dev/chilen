@@ -5,6 +5,7 @@ mod playback_control;
 
 use std::time::Duration;
 
+use chilen_backend::playback::PlayerVolume;
 use iced::{Element, Padding, Task};
 use iced_m3::theme::ColorScheme;
 use iced_widget::{column, container, responsive};
@@ -22,6 +23,7 @@ pub enum Message {
     ToggleLooping,
     SeekSliderMoved(f32),
     SeekSliderReleased,
+    SetVolume(f32),
     SetPlayerPosition(Duration),
     OpenLyrics,
     OpenQueue,
@@ -83,9 +85,9 @@ impl State {
 }
 
 /// Height the expanded layout needs below the cover.
-const MIN_STACK_BELOW_COVER: f32 = 590.0;
+const MIN_STACK_BELOW_COVER: f32 = 620.0;
 /// Smallest cover the expanded layout keeps before collapsing into the item.
-const MIN_COVER_SIZE: f32 = 220.0;
+const MIN_COVER_SIZE: f32 = 250.0;
 
 pub fn view<'a>(state: &'a Chilen, width: f32) -> Element<'a, event_loop::Message> {
     let content = responsive(|size| {
@@ -146,6 +148,12 @@ pub fn update(state: &mut Chilen, message: Message) -> Task<event_loop::Message>
                 let position = Duration::from_secs_f32(track_duration.as_secs_f32() * ratio);
                 let _ = state.backend.player.set_position(position);
             }
+        }
+        Message::SetVolume(volume) => {
+            state
+                .backend
+                .player
+                .set_volume(PlayerVolume::new(volume as f64));
         }
         Message::OpenLyrics => {
             state.persistent.playback_tab = Tab::Lyrics;
