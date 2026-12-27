@@ -29,7 +29,7 @@ use crate::{
 };
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const COMMIT: &str = env!("APP_GIT_COMMIT");
+const COMMIT: Option<&'static str> = option_env!("APP_GIT_COMMIT");
 
 const APP_NAME: &str = "Chilen";
 // The Wayland app id and the MPRIS identifier. Must match the packaged desktop file name.

@@ -39,10 +39,15 @@ const DISCORD_URL: &str = "https://discord.gg/G5evAaezC";
 const SIGNAL_URL: &str = "https://signal.group/#CjQKIGNE5j-AGqvWi3wqyVtV4yCoJr6aypDxqDbQVHer1bPWEhDW2iTElU_l4T70YyzQfeEn";
 const EXPERIMENTAL_NOTE: &str = "Chilen is an experimental piece of software. You may encounter issues during normal usage, and if you do - please report them. I work really hard trying to make Chilen work for everyone!";
 static DEBUG_ENTRIES: LazyLock<Vec<Entry<'static>>> = LazyLock::new(|| {
-    vec![
-        Entry::new(*icons::COMMIT, "Commit hash", COMMIT),
-        Entry::new(*icons::CODE, "Version", VERSION),
-    ]
+    let mut entries = Vec::new();
+
+    // Absent when built without git metadata
+    if let Some(commit) = COMMIT {
+        entries.push(Entry::new(*icons::COMMIT, "Commit hash", commit));
+    }
+
+    entries.push(Entry::new(*icons::CODE, "Version", VERSION));
+    entries
 });
 
 /// The source code and website buttons.

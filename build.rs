@@ -1,13 +1,39 @@
 use std::process::Command;
 
-fn main() {
-    let output = Command::new("git")
+/// The short commit hash, or empty when git metadata is unavailable.
+///
+/// Source tarballs ship without a `.git` directory and tagged releases are identified by their
+/// version alone, so a missing hash is expected, not an error.
+fn git_commit() -> String {
+    // No git binary, or not a git checkout: both are fine.
+    let Ok(output) = Command::new("git")
         .args(["rev-parse", "--short", "HEAD"])
         .output()
-        .expect("failed to run git");
+    else {
+        return String::new();
+    };
 
-    assert!(output.status.success(), "git rev-parse failed");
+    if !output.status.success() {
+        return String::new();
+    }
 
-    let commit = String::from_utf8(output.stdout).expect("invalid UTF-8");
-    println!("cargo:rustc-env=APP_GIT_COMMIT={}", commit.trim());
+    String::from_utf8(output.stdout)
+        .map(|commit| commit.trim().to_string())
+        .unwrap_or_default()
+}
+
+fn main() {
+    let commit = git_commit();
+    let version = std::env::var("CARGO_PKG_VERSION").unwrap_or_default();
+
+    let version_line = if commit.is_empty() {
+        format!("v{version}")
+    } else {
+        format!("v{version}, built from {commit}")
+    };
+
+    if !commit.is_empty() {
+        println!("cargo:rustc-env=APP_GIT_COMMIT={commit}");
+    }
+    println!("cargo:rustc-env=APP_VERSION_LINE={version_line}");
 }
