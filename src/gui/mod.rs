@@ -26,7 +26,7 @@ use iced_m3::{
     theme::{ColorScheme, Mode, Theme},
     widget::{advanced::menu_overlay::PressProperties, navrail},
 };
-use iced_widget::{responsive, stack};
+use iced_widget::{opaque, responsive, stack};
 use log::{debug, error, trace};
 
 use crate::{
@@ -203,7 +203,7 @@ impl Chilen {
                 .screen
                 .is_some()
                 .then_some(settings::view(state)),
-            dialog::view(state),
+            dialog::view(state).map(opaque),
         ]
         .into()
     }
