@@ -18,9 +18,9 @@ Build an artifact locally:
 
 ```sh
 cargo build --release --features linux
-./packaging/build-tar.sh target/release/chilen 1.0.1 x86_64 dist/
-./packaging/build-deb.sh target/release/chilen 1.0.1 amd64 dist/
-./packaging/build-rpm.sh target/release/chilen 1.0.1 dist/
+./packaging/build-tar.sh target/release/chilen 1.0.2 x86_64 dist/
+./packaging/build-deb.sh target/release/chilen 1.0.2 amd64 dist/
+./packaging/build-rpm.sh target/release/chilen 1.0.2 dist/
 ```
 
 ## Flatpak
