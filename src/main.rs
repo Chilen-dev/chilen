@@ -1,3 +1,5 @@
+#![cfg_attr(all(windows, not(feature = "nightly")), windows_subsystem = "windows")]
+
 mod argparse;
 mod gui;
 mod last_version;
@@ -33,6 +35,8 @@ const COMMIT: Option<&'static str> = option_env!("APP_GIT_COMMIT");
 
 const APP_NAME: &str = "Chilen";
 // The Wayland app id and the MPRIS identifier. Must match the packaged desktop file name.
+// Neither consumer exists on Windows/macOS, so keep the constant out of those builds.
+#[cfg(any(target_os = "linux", feature = "mpris"))]
 const APP_ID: &str = "dev.tpaau.Chilen";
 
 static DATA_DIR: LazyLock<Arc<RwLock<Option<PathBuf>>>> =

@@ -4,19 +4,10 @@ use iced::Pixels;
 use iced_core::text::IntoFragment;
 use iced_widget::Text;
 
-#[cfg(unix)]
 pub(super) const FILLED_ICONS_FONT_BYTES: &[u8] =
     include_bytes!("../../resources/fonts/MaterialSymbolsRounded_Filled-Regular.ttf");
-#[cfg(windows)]
-pub(super) const FILLED_ICONS_FONT_BYTES: &[u8] =
-    include_bytes!("..\\..\\resources\\fonts\\MaterialSymbolsRounded_Filled-Regular.ttf");
-
-#[cfg(unix)]
 pub(super) const OUTLINED_ICONS_FONT_BYTES: &[u8] =
     include_bytes!("../../resources/fonts/MaterialSymbolsRounded-Regular.ttf");
-#[cfg(windows)]
-pub(super) const OUTLINED_ICONS_FONT_BYTES: &[u8] =
-    include_bytes!("..\\..\\resources\\fonts\\MaterialSymbolsRounded-Regular.ttf");
 
 pub(super) const FILLED_ICONS_FONT_NAME: &str = "Material Symbols Rounded Filled";
 pub(super) const OUTLINED_ICONS_FONT_NAME: &str = "Material Symbols Rounded";

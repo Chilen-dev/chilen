@@ -34,6 +34,8 @@ mpris = [ "chilen_backend/mpris" ]
 cjk-fonts = []
 # Additional command-line options for testing.
 dev-opts = []
+# Marks the build as nightly
+nightly = []
 
 # Presets
 default = [ "cjk-fonts" ]
