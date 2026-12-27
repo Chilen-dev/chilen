@@ -102,4 +102,4 @@ See [CONTRIBUTING](https://github.com/tpaau/chilen/blob/main/CONTRIBUTING.md).
 
 ---
 
-[^1]: Chilen has only been tested on Linux so far. It may or may not work properly on other systems. I plan on expanding platform support in the near future, so stay tuned.
+[^1]: Chilen is tested on Linux. Windows support is in progress. Other systems are untested.

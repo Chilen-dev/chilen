@@ -32,7 +32,7 @@ mpris = [ "chilen_backend/mpris" ]
 # Bundles CJK fonts with the binary. Disabling this drastically reduces binary size and may reduce
 # RAM usage at the cost of occasional stutters when displaying characters from the CJK font.
 cjk-fonts = []
-# Additional command-line options for testing.
+# Additional command-line options for testing. Also keeps the Windows console open.
 dev-opts = []
 # Marks the build as nightly
 nightly = []

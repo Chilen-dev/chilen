@@ -24,6 +24,18 @@ For Fedora Silverblue, run this:
 rpm-ostree install alsa-lib-devel
 ```
 
+On Windows, you need:
+- Rust via [rustup](https://rustup.rs/) — the default MSVC toolchain
+- The Visual Studio Build Tools with the *Desktop development with C++* workload,
+  which provides the linker
+- [CMake](https://cmake.org/), needed to build the bundled libopus
+
+The GNU toolchain (`rustup default stable-x86_64-pc-windows-gnu`) also works,
+given a MinGW environment that provides `mingw32-make`.
+
+Windows builds hide the console window by default; pass `--features nightly` to
+keep it open with full (`trace`) log output.
+
 Consider installing [`just`](https://github.com/casey/just) for running some of
 the development commands. This is entirely optional, though.
 

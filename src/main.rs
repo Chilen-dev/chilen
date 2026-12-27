@@ -1,4 +1,7 @@
-#![cfg_attr(all(windows, not(feature = "nightly")), windows_subsystem = "windows")]
+#![cfg_attr(
+    all(windows, not(any(feature = "nightly", feature = "dev-opts"))),
+    windows_subsystem = "windows"
+)]
 
 mod argparse;
 mod gui;
@@ -34,6 +37,12 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 const COMMIT: Option<&'static str> = option_env!("APP_GIT_COMMIT");
 
 const APP_NAME: &str = "Chilen";
+// The OS window title, separate from `APP_NAME`, that one also names the data and cache directories.
+// The nightly flavor is labeled so builds are tellable apart at a glance.
+#[cfg(feature = "nightly")]
+const WINDOW_TITLE: &str = "Chilen nightly";
+#[cfg(not(feature = "nightly"))]
+const WINDOW_TITLE: &str = APP_NAME;
 // The Wayland app id and the MPRIS identifier. Must match the packaged desktop file name.
 // Neither consumer exists on Windows/macOS, so keep the constant out of those builds.
 #[cfg(any(target_os = "linux", feature = "mpris"))]

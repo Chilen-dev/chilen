@@ -1,3 +1,6 @@
+# PowerShell on Windows so the [windows] recipes below can rely on PowerShell syntax.
+set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
+
 doc-no-all-features:
 	RUSTDOCFLAGS="--cfg docsrs" cargo +nightly doc --no-deps -p chilen -p chilen_widget
 
@@ -29,9 +32,20 @@ loc:
 fmt:
 	cargo fmt --all
 
+[unix]
 clean-cache:
 	rm -rf ~/.cache/chilen/
 
+[windows]
+clean-cache:
+	Remove-Item -Recurse -Force -ErrorAction SilentlyContinue "$env:LOCALAPPDATA\chilen"
+
+[unix]
 destructive-clean-data:
 	just clean-cache
 	rm -rf ~/.local/share/chilen/
+
+[windows]
+destructive-clean-data:
+	just clean-cache
+	Remove-Item -Recurse -Force -ErrorAction SilentlyContinue "$env:APPDATA\chilen"

@@ -30,7 +30,7 @@ use iced_widget::{opaque, responsive, stack};
 use log::{debug, error, trace};
 
 use crate::{
-    APP_NAME,
+    WINDOW_TITLE,
     gui::{
         dialog::Dialog,
         event_loop::{Event, Message},
@@ -245,7 +245,7 @@ pub fn start(settings: Settings, backend: Arc<Backend>) -> iced::Result {
         ..Default::default()
     };
 
-    app.title(APP_NAME)
+    app.title(WINDOW_TITLE)
         .default_font(Font::with_name(font::NAME))
         .window(window_settings)
         .subscription(|_| event_loop::subscription())

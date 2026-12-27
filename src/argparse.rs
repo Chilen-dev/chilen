@@ -72,13 +72,20 @@ pub struct Args {
     pub rebuild_cache: bool,
 }
 
+// With the `nightly` feature the default filter drops to trace so logs are complete
+// without passing `-l` on every run; an explicit `-l` still overrides either default.
+#[cfg(feature = "nightly")]
+const DEFAULT_LOG_FILTER: LevelFilter = LevelFilter::Trace;
+#[cfg(not(feature = "nightly"))]
+const DEFAULT_LOG_FILTER: LevelFilter = LevelFilter::Info;
+
 pub fn parse_args() -> Args {
     let args = Args::parse();
 
     let foreign_module_filter = log::LevelFilter::Error;
 
     Builder::new()
-        .filter_level(args.log_filter.unwrap_or(LevelFilter::Info))
+        .filter_level(args.log_filter.unwrap_or(DEFAULT_LOG_FILTER))
         .filter_module("calloop", foreign_module_filter)
         .filter_module("cosmic_text", foreign_module_filter)
         .filter_module("iced_graphics", foreign_module_filter)
