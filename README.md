@@ -15,66 +15,20 @@ ground-up in Rust with native support for Linux, macOS and Windows.[^1]
 
 ## Table of contents
 - [Installation](#installation)
-- [Features](#features)
 - [Documentation](#documentation)
 - [Inspiration](#inspiration)
 - [Contributing](#contributing)
 
 <a name="installation"></a>
 ## Installation
-You can either build Chilen from source or use one of the official installation methods. If you wish
-to create a community build, you can contact me and I will happily list it here in a separate
-section!
+Chilen is available to download on the [official website](https://chilen.dev#download).
 
-> [!CAUTION]
-> Only git builds are available at this time. Those builds are meant primarily for development
-> and testing purposes. I do not recommend you actually daily drive Chilen as your music player
-> until a tagged release is published. It won't do anything destructive, but do expect issues!
-
-## Fedora
-Enable the [`tpaau/chilen`](https://copr.fedorainfracloud.org/coprs/tpaau/chilen/) Copr repo:
-```bash
-dnf copr enable tpaau/chilen
-```
-
-Then install `chilen-git` on regular Fedora:
-```bash
-dnf install chilen-git
-```
-
-Or on Fedora Atomic:
-```bash
-rpm-ostree install chilen-git
-```
-
-## Arch Linux
-```bash
-git clone https://github.com/tpaau/chilen-git-src-pkgbuild
-cd chilen-git-src-pkgbuild
-makepkg -si
-```
-
-## Community builds
-Builds that are maintained by the community, i.e. not by me. Please report any issues with those
-builds to their respective maintainers.
-
-### Arch Linux
-- [chilen-git](https://aur.archlinux.org/packages/chilen-git)
+If it's not available for your Linux distro, you can package it yourself, and I'll happily list it on the website.
 
 
 ## Building from source
 Please refer to the
 [build guide](https://github.com/tpaau/chilen/blob/main/CONTRIBUTING.md#building).
-
-
-<a name="features"></a>
-## Features
-- Fully offline
-- Blazingly fast 🚀🦀
-- Beautiful and user-friendly interface
-- Proper desktop integration
-- Support for a wide range of audio codecs
-- Modular design
 
 
 <a name="documentation"></a>
@@ -94,6 +48,7 @@ Also see the [homepage](https://tpaau.github.io/chilen/).
 ## Inspiration
 - [Auxio](https://github.com/OxygenCobalt/Auxio): Music player that just works
 - [Chocola](https://github.com/sosauce/Chocola): Extremely cute and very materially-expressive music player
+- [Mornye](https://mornye.com/): Music downloader and player
 
 
 <a name="contributing"></a>

@@ -7,22 +7,14 @@ See the [AI Usage Policy](https://github.com/tpaau/chilen/blob/main/AI_POLICY.md
 Project modules are managed in a
 [Cargo workspace](https://doc.rust-lang.org/book/ch14-03-cargo-workspaces.html).
 
-The project has three main workspace members:
-- The root is a binary crate with that is a shell built around the Chilen backend
-    - [`chilen_backend`](https://github.com/Chilen-dev/backend) - Library crate that
-        manages the music library, audio playback, etc. Formerly `chilen_daemon`.
-
 
 ### Building
-You will need to have Rust *nightly* installed on your system to compile this program.
+You will need to have Rust installed on your system to compile this program. Any toolchain will do.
+
+All platforms need you to have `cmake` installed on your system.
 
 On Linux, you will also need the development files for `alsa-lib`. They
-usually can be installed as `alsa-lib-devel`:
-
-For Fedora Silverblue, run this:
-```bash
-rpm-ostree install alsa-lib-devel
-```
+usually can be installed as `alsa-lib-devel`.
 
 On Windows, you need:
 - Rust via [rustup](https://rustup.rs/) — the default MSVC toolchain
@@ -32,9 +24,6 @@ On Windows, you need:
 
 The GNU toolchain (`rustup default stable-x86_64-pc-windows-gnu`) also works,
 given a MinGW environment that provides `mingw32-make`.
-
-Windows builds hide the console window by default; pass `--features nightly` to
-keep it open with full (`trace`) log output.
 
 Consider installing [`just`](https://github.com/casey/just) for running some of
 the development commands. This is entirely optional, though.
@@ -51,37 +40,8 @@ cargo run -- -l trace
 ```
 
 > [!TIP]
-> You can override the music, cache, and data directories from the CLI.
+> You can override the music, cache, and data directories from the CLI, with the `dev-opts` feature enabled.
 
 ## Checks
 
-> [!TIP]
-> You can run the following checks all at once by running `just check`.
-
-### Code style
-Follow the standard Rust formatting. Check with:
-```bash
-cargo fmt --check --all
-```
-
-To auto-format, run:
-```bash
-cargo fmt --all
-```
-
-### Tests
-To test the code, run:
-```bash
-cargo test --workspace
-```
-
-### Deny
-Install `cargo-deny`:
-```bash
-cargo install --locked cargo-deny
-```
-
-Check dependencies:
-```bash
-cargo deny check
-```
+Check your changes locally before opening a PR. You can run `just check` anywhere in the repo to run the series of commands verifying the format of the code, running tests, and checking dependencies. Note that you will need [`cargo-deny`](https://github.com/embarkstudios/cargo-deny) to perform a full check. If you don't want to install Just, you can also copy the commands from the `justfile` and run them manually.
