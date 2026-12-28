@@ -23,13 +23,17 @@ use crate::gui::{
     event_loop,
     font::{self, bold_text},
     icons, settings,
-    widget::{appearance_picker, icon_shape::IconShape},
+    widget::{appearance_picker, icon_shape::IconShape, temporary::scrollable},
 };
 
 /// Number of setup steps: intro, theme, music directory, links.
 const STEPS: usize = 4;
-/// Fixed height of a step's content.
-const PAGE_HEIGHT: f32 = 750.0;
+const STEP_SCROLL_IDS: [&str; STEPS] = [
+    "onboarding-0",
+    "onboarding-1",
+    "onboarding-2",
+    "onboarding-3",
+];
 /// Gap between the link blocks on the last step, kept just under the about page's
 /// `2.0 * SPACING_LARGE`.
 const LINK_SPACING: f32 = SPACING_LARGE + SPACING_REGULAR;
@@ -206,9 +210,17 @@ pub fn view<'a>(state: &'a Chilen, setup: &'a State) -> Element<'a, event_loop::
     .spacing(SPACING_SMALLER)
     .align_x(Alignment::Center);
 
-    let body = container(body)
-        .center_x(Length::Fill)
-        .align_top(Length::Fill);
+    let body = container(
+        scrollable(body)
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .style(|_, status| iced_m3::style::scrollable(status, theme))
+            .id(STEP_SCROLL_IDS[setup.step]),
+    )
+    .width(Length::Fill)
+    .height(Length::Fill)
+    .center_x(Length::Fill)
+    .align_top(Length::Fill);
 
     let (next_label, next_message) = if setup.step == STEPS - 1 {
         ("Start listening", Message::Finish)
@@ -241,7 +253,7 @@ pub fn view<'a>(state: &'a Chilen, setup: &'a State) -> Element<'a, event_loop::
             .align_x(Alignment::Center),
     )
     .width(Length::Fill)
-    .height(Length::Fixed(PAGE_HEIGHT))
+    .height(Length::Fill)
     .max_width(720.0);
 
     container(content)
