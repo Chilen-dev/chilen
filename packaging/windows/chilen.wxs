@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Chilen" Manufacturer="tpaau" Version="$(var.Version)"
+           UpgradeCode="dd607fb1-ed45-489c-a0f5-58532f1e3adf" Scope="perUser">
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLDIR" Name="Chilen">
+        <Component Id="MainFiles" Guid="7bc4fbab-ad84-46f8-bfa2-b5fcea8fc691">
+          <File Id="chilen.exe" Source="$(var.Binary)" KeyPath="yes" />
+          <File Id="app.LICENSE" Source="$(var.License)" />
+          <File Id="app.README" Source="$(var.Readme)" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="696ef1d0-4c45-48fa-8c25-1f4f0d1a740e">
+        <Shortcut Id="ChilenShortcut" Name="Chilen" Target="[#chilen.exe]" WorkingDirectory="INSTALLDIR">
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="dev.tpaau.Chilen" />
+        </Shortcut>
+        <RemoveFolder Id="RemoveStartMenuShortcut" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\Chilen" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Chilen">
+      <ComponentRef Id="MainFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+</Wix>

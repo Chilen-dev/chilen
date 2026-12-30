@@ -124,6 +124,50 @@ jobs:
           name: chilen-${{ needs.meta.outputs.version }}-${{ matrix.arch }}.rpm
           path: dist/*.rpm
 
+  package-windows:
+    name: Package Windows (${{ matrix.arch }})
+    needs: [meta, gate]
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - runner: windows-latest
+            arch: x86_64
+          - runner: windows-11-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Update Rust
+        run: rustup update stable && rustup default stable
+
+      # Self-contained executables: statically linked CRT, so the zip and installer have
+      # no runtime prerequisite.
+      - name: Build the project
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: cargo build --release --features windows
+
+      - name: Install WiX
+        run: |
+          dotnet tool install wix --tool-path "${{ runner.temp }}\wix" --version 5.0.2
+          echo "${{ runner.temp }}\wix" >> "$env:GITHUB_PATH"
+
+      # Signing plugs in here (signtool on the exe before packaging, then the
+      # artifacts) once certificates are set up.
+      - name: Build packages
+        run: ./packaging/build-windows.ps1 target/release/chilen.exe ${{ needs.meta.outputs.version }} ${{ matrix.arch }} dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chilen-${{ needs.meta.outputs.version }}-windows-${{ matrix.arch }}.zip
+          path: dist/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chilen-${{ needs.meta.outputs.version }}-windows-${{ matrix.arch }}.msi
+          path: dist/*.msi
+
   appimage:
     name: AppImage (${{ matrix.arch }})
     needs: [meta, package]
@@ -230,7 +274,7 @@ jobs:
 
   release:
     name: Release
-    needs: [meta, package, appimage, flatpak]
+    needs: [meta, package, package-windows, appimage, flatpak]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
