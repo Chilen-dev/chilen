@@ -15,10 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
+      nightly: ${{ steps.version.outputs.nightly }}
     steps:
       - uses: actions/checkout@v6
 
-      # Version comes from Cargo.toml; a pushed tag must match it.
+      # Version comes from Cargo.toml; a pushed tag must match it, and a
+      # pre-release must be exactly `-nightly` (that is what "nightly" means here).
       - name: Read and check version
         id: version
         run: |
@@ -31,7 +33,18 @@ jobs:
               fi
               ;;
           esac
+          case "$version" in
+            *-*)
+              if [ "${version#*-}" != "nightly" ]; then
+                echo "Pre-release version $version must be <x.y.z>-nightly"
+                exit 1
+              fi
+              nightly=true
+              ;;
+            *) nightly=false ;;
+          esac
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "nightly=$nightly" >> "$GITHUB_OUTPUT"
 
   # The release must not start while CI for the tagged commit is red.
   gate:
@@ -102,7 +115,10 @@ jobs:
         run: rustup update stable && rustup default stable
 
       - name: Build the project
-        run: cargo build --release --features linux
+        run: |
+          features=linux
+          [ "${{ needs.meta.outputs.nightly }}" = "true" ] && features="$features,nightly"
+          cargo build --release --features "$features"
 
       - name: Build packages
         run: |
@@ -147,7 +163,10 @@ jobs:
       - name: Build the project
         env:
           RUSTFLAGS: -C target-feature=+crt-static
-        run: cargo build --release --features windows
+        run: |
+          features=windows
+          [ "${{ needs.meta.outputs.nightly }}" = "true" ] && features="$features,nightly"
+          cargo build --release --features "$features"
 
       - name: Install WiX
         run: |
@@ -294,9 +313,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
+          prerelease=""
+          [ "${{ needs.meta.outputs.nightly }}" = "true" ] && prerelease="--prerelease"
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" dist/* --clobber
           else
             gh release create "$GITHUB_REF_NAME" dist/* \
-              --title "$GITHUB_REF_NAME" --generate-notes
+              --title "$GITHUB_REF_NAME" --generate-notes $prerelease
           fi

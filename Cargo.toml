@@ -1,6 +1,6 @@
 [package]
 name = "chilen"
-version = "1.0.2"
+version = "1.1.0-nightly"
 authors = [ "tpaau <tpaau-17db@tutamail.com>" ]
 edition = "2024"
 license = "GPL-3.0-or-later"
@@ -13,7 +13,7 @@ serde = { version = "1.0.229", features = [ "derive" ] }
 dirs = "6.0.0"
 iced = { version = "0.14.0", features = [ "advanced", "image" ] }
 iced_widget = { version = "0.14.2" }
-chilen_backend = { git = "https://github.com/Chilen-dev/backend", branch = "windows" }
+chilen_backend = { git = "https://github.com/Chilen-dev/backend" }
 bg-atomic-writer = { git = "https://github.com/Chilen-dev/backend" }
 chilen_widget = { path = "chilen_widget" }
 iced_m3 = { git = "https://github.com/ColdMaterial/iced_md3", branch = "14.0", features = [ "advanced", "pub-internal-const" ] }

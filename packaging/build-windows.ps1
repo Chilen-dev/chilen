@@ -13,6 +13,10 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $name = "chilen-$Version-windows-$Arch"
 
+# An MSI ProductVersion must be numeric x.y.z[.w]; the pre-release label lives
+# in the file name and the window title instead.
+$msiVersion = ($Version -split '-')[0]
+
 $wixArch = switch ($Arch) {
     'x86_64' { 'x64' }
     'aarch64' { 'arm64' }
@@ -32,7 +36,7 @@ try {
 
     wix build (Join-Path $PSScriptRoot 'windows/chilen.wxs') `
         -arch $wixArch `
-        -d "Version=$Version" `
+        -d "Version=$msiVersion" `
         -d "Binary=$(Join-Path $stage 'chilen.exe')" `
         -d "License=$(Join-Path $stage 'LICENSE')" `
         -d "Readme=$(Join-Path $stage 'README.md')" `

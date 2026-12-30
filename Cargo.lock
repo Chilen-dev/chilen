@@ -489,15 +489,6 @@ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 [[package]]
 name = "bg-atomic-writer"
 version = "0.1.0"
-source = "git+https://github.com/Chilen-dev/backend?branch=windows#0bc3c3abf121b902aaf5efa45bb1249dbe355eff"
-dependencies = [
- "atomic-write-file",
- "log",
-]
-
-[[package]]
-name = "bg-atomic-writer"
-version = "0.1.0"
 source = "git+https://github.com/Chilen-dev/backend#440c315fc70edf774cdd7c02055d8b71143c8569"
 dependencies = [
  "atomic-write-file",
@@ -737,9 +728,9 @@ dependencies = [
 
 [[package]]
 name = "chilen"
-version = "1.0.2"
+version = "1.1.0-nightly"
 dependencies = [
- "bg-atomic-writer 0.1.0 (git+https://github.com/Chilen-dev/backend)",
+ "bg-atomic-writer",
  "chilen_backend",
  "chilen_widget",
  "clap",
@@ -764,10 +755,10 @@ dependencies = [
 [[package]]
 name = "chilen_backend"
 version = "0.1.0"
-source = "git+https://github.com/Chilen-dev/backend?branch=windows#0bc3c3abf121b902aaf5efa45bb1249dbe355eff"
+source = "git+https://github.com/Chilen-dev/backend#0bc3c3abf121b902aaf5efa45bb1249dbe355eff"
 dependencies = [
  "atomic-write-file",
- "bg-atomic-writer 0.1.0 (git+https://github.com/Chilen-dev/backend?branch=windows)",
+ "bg-atomic-writer",
  "icu",
  "image",
  "libc",
@@ -1374,7 +1365,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4719,7 +4710,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -5397,7 +5388,7 @@ dependencies = [
  "getrandom 0.4.2",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -6253,7 +6244,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]

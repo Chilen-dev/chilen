@@ -21,16 +21,17 @@ run() {
 }
 
 echo "== tar =="
-./packaging/build-tar.sh "$out/stub" 1.0.2 x86_64 "$out"
-tar -tJf "$out/chilen-1.0.2-linux-x86_64.tar.xz" | grep -q "bin/chilen$"
+./packaging/build-tar.sh "$out/stub" 1.1.0-nightly x86_64 "$out"
+tar -tJf "$out/chilen-1.1.0-nightly-linux-x86_64.tar.xz" | grep -q "bin/chilen$"
 
 deb_block=$(cat <<'EOF'
 set -eu
 export DEBIAN_FRONTEND=noninteractive
 arch=$(dpkg --print-architecture)
-./packaging/build-deb.sh packaging/.selftest/stub 1.0.2 "$arch" packaging/.selftest
+./packaging/build-deb.sh packaging/.selftest/stub 1.1.0-nightly "$arch" packaging/.selftest
 apt-get update -qq
-apt-get install -y -qq "./packaging/.selftest/chilen_1.0.2_${arch}.deb"
+# deb/rpm can't take a hyphen in the version, so build-deb.sh rewrites it to `~`.
+apt-get install -y -qq "./packaging/.selftest/chilen_1.1.0~nightly_${arch}.deb"
 apt-get install -y -qq desktop-file-utils
 test -x /usr/bin/chilen
 test -f /usr/share/applications/dev.tpaau.Chilen.desktop
@@ -45,8 +46,8 @@ run ubuntu:24.04 "$deb_block"
 rpm_block=$(cat <<'EOF'
 set -eu
 dnf -y install rpm-build
-./packaging/build-rpm.sh packaging/.selftest/stub 1.0.2 packaging/.selftest
-pkg=$(ls packaging/.selftest/chilen-*.rpm)
+./packaging/build-rpm.sh packaging/.selftest/stub 1.1.0-nightly packaging/.selftest
+pkg=$(ls packaging/.selftest/chilen-1.1.0~nightly-*.rpm)
 rpm -qp --requires "$pkg"
 rpm -qp --list "$pkg"
 dnf -y install "./$pkg"

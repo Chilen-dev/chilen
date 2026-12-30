@@ -10,6 +10,13 @@ deb_arch=$3
 outdir=$4
 root=$(CDPATH= cd "$(dirname -- "$0")/.." && pwd)
 
+# dpkg splits at the first hyphen: 1.1.0-nightly would become upstream 1.1.0
+# plus revision `nightly`. `~` keeps the whole string as the upstream version
+# (and sorts before a plain version, like SemVer pre-releases do).
+case "$version" in
+  *-*) version=$(printf '%s' "$version" | sed 's/-/~/') ;;
+esac
+
 work=$(mktemp -d)
 trap 'rm -rf "$work"' 0
 

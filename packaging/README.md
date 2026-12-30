@@ -22,9 +22,9 @@ Build an artifact locally:
 
 ```sh
 cargo build --release --features linux
-./packaging/build-tar.sh target/release/chilen 1.0.2 x86_64 dist/
-./packaging/build-deb.sh target/release/chilen 1.0.2 amd64 dist/
-./packaging/build-rpm.sh target/release/chilen 1.0.2 dist/
+./packaging/build-tar.sh target/release/chilen 1.1.0-nightly x86_64 dist/
+./packaging/build-deb.sh target/release/chilen 1.1.0-nightly amd64 dist/
+./packaging/build-rpm.sh target/release/chilen 1.1.0-nightly dist/
 ```
 
 ## Windows
@@ -36,7 +36,7 @@ $env:RUSTFLAGS = '-C target-feature=+crt-static'
 cargo build --release --features windows
 dotnet tool install wix --tool-path .wix --version 5.0.2
 $env:PATH = "$PWD\.wix;$env:PATH"
-./packaging/build-windows.ps1 target/release/chilen.exe 1.0.2 x86_64 dist/
+./packaging/build-windows.ps1 target/release/chilen.exe 1.1.0-nightly x86_64 dist/
 ```
 
 ## Flatpak

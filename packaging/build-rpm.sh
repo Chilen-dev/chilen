@@ -10,6 +10,12 @@ version=$2
 outdir=$3
 root=$(CDPATH= cd "$(dirname -- "$0")/.." && pwd)
 
+# A hyphen is illegal in an RPM Version tag, so the suffix becomes `~nightly`.
+# rpm sorts `~` before a plain version, matching SemVer pre-release order.
+case "$version" in
+  *-*) version=$(printf '%s' "$version" | sed 's/-/~/') ;;
+esac
+
 work=$(mktemp -d)
 trap 'rm -rf "$work"' 0
 
