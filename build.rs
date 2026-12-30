@@ -36,4 +36,25 @@ fn main() {
         println!("cargo:rustc-env=APP_GIT_COMMIT={commit}");
     }
     println!("cargo:rustc-env=APP_VERSION_LINE={version_line}");
+
+    // A runtime check, not cfg(windows): build scripts compile for the host, so this must
+    // key off the target being built.
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        compile_windows_resources();
+    }
+}
+
+/// Stamps the Windows VERSIONINFO resource and the app icon into the executable.
+///
+/// `FileDescription` is what the shell uses as the application name in media overlays and
+/// taskbar tooltips, so it says "Chilen" rather than the crate name.
+fn compile_windows_resources() {
+    println!("cargo:rerun-if-changed=packaging/icons/chilen.ico");
+    let mut res = winresource::WindowsResource::new();
+    res.set_icon("packaging/icons/chilen.ico")
+        .set("ProductName", "Chilen")
+        .set("FileDescription", "Chilen")
+        .set("OriginalFilename", "chilen.exe");
+    res.compile()
+        .expect("Could not compile the Windows resource file");
 }

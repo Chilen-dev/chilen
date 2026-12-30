@@ -26,6 +26,10 @@ rand = "0.10.3"
 open = "5.4.4"
 jiff = { version = "0.2.39", features = ["serde"] }
 
+[build-dependencies]
+# Stamps VERSIONINFO + the icon into Windows executables (skipped on other targets in build.rs).
+winresource = { version = "0.1", default-features = false }
+
 [features]
 # Base features
 mpris = [ "chilen_backend/mpris" ]

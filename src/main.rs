@@ -43,10 +43,27 @@ const APP_NAME: &str = "Chilen";
 const WINDOW_TITLE: &str = "Chilen nightly";
 #[cfg(not(feature = "nightly"))]
 const WINDOW_TITLE: &str = APP_NAME;
-// The Wayland app id and the MPRIS identifier. Must match the packaged desktop file name.
-// Neither consumer exists on Windows/macOS, so keep the constant out of those builds.
-#[cfg(any(target_os = "linux", feature = "mpris"))]
+// The Wayland app id, the Windows AppUserModelID and the MPRIS identifier. Must match the
+// packaged desktop file name on Linux and the installer's Start-menu shortcut on Windows.
+#[cfg(any(target_os = "linux", target_os = "windows", feature = "mpris"))]
 const APP_ID: &str = "dev.tpaau.Chilen";
+
+#[cfg(target_os = "windows")]
+#[link(name = "shell32")]
+unsafe extern "system" {
+    fn SetCurrentProcessExplicitAppUserModelID(app_id: *const u16) -> i32;
+}
+
+/// Gives the process its Windows app identity - taskbar grouping and the media overlay's
+/// name and icon - matching the installer's Start-menu shortcut. Failure is cosmetic.
+#[cfg(target_os = "windows")]
+fn set_app_user_model_id() {
+    let wide: Vec<u16> = APP_ID.encode_utf16().chain(std::iter::once(0)).collect();
+    let hr = unsafe { SetCurrentProcessExplicitAppUserModelID(wide.as_ptr()) };
+    if hr < 0 {
+        warn!("Could not set the AppUserModelID: HRESULT {hr:#x}");
+    }
+}
 
 static DATA_DIR: LazyLock<Arc<RwLock<Option<PathBuf>>>> =
     LazyLock::new(|| Arc::new(RwLock::new(None)));
@@ -98,6 +115,10 @@ fn cache_dir() -> PathBuf {
 }
 
 fn main() {
+    // Before anything creates a window: the shell reads the identity at registration.
+    #[cfg(target_os = "windows")]
+    set_app_user_model_id();
+
     let args = parse_args();
 
     #[cfg(feature = "dev-opts")]
