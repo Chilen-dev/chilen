@@ -489,7 +489,7 @@ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 [[package]]
 name = "bg-atomic-writer"
 version = "0.1.0"
-source = "git+https://github.com/Chilen-dev/backend?branch=windows#597d1b810624883a5b84c3242bd7b68f8fdbb6da"
+source = "git+https://github.com/Chilen-dev/backend?branch=windows#f3808d6ed9e462649a252c672c7604a3705ff4ff"
 dependencies = [
  "atomic-write-file",
  "log",
@@ -763,7 +763,7 @@ dependencies = [
 [[package]]
 name = "chilen_backend"
 version = "0.1.0"
-source = "git+https://github.com/Chilen-dev/backend?branch=windows#597d1b810624883a5b84c3242bd7b68f8fdbb6da"
+source = "git+https://github.com/Chilen-dev/backend?branch=windows#f3808d6ed9e462649a252c672c7604a3705ff4ff"
 dependencies = [
  "atomic-write-file",
  "bg-atomic-writer 0.1.0 (git+https://github.com/Chilen-dev/backend?branch=windows)",
@@ -782,6 +782,7 @@ dependencies = [
  "serde",
  "serde_json",
  "walkdir",
+ "windows 0.62.2",
  "xxhash-rust",
 ]
 
@@ -2903,11 +2904,12 @@ checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
 name = "libmimalloc-sys"
-version = "0.1.49"
+version = "3.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6a45a52f43e1c16f667ccfe4dd8c85b7f7c204fd5e3bf46c5b0db9a5c3c0b8e9"
+checksum = "0c332fe7553efa50a4235f786c4d1c4f84c7d22ad125e0d5eeaaaf2bea28bbd2"
 dependencies = [
  "cc",
+ "rustversion",
 ]
 
 [[package]]
@@ -3157,11 +3159,12 @@ dependencies = [
 
 [[package]]
 name = "mimalloc"
-version = "0.1.52"
+version = "3.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2d4139bb28d14ad1facf21d5eb8825051b326e172d216b39f6d31df53cc97862"
+checksum = "e946aba5f3f43cc5637f603fb533f7506a17908d3a0a23a9c034892fb6602217"
 dependencies = [
  "libmimalloc-sys",
+ "rustversion",
 ]
 
 [[package]]

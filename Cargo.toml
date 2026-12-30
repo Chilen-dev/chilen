@@ -29,6 +29,7 @@ jiff = { version = "0.2.39", features = ["serde"] }
 [features]
 # Base features
 mpris = [ "chilen_backend/mpris" ]
+smtc = [ "chilen_backend/smtc" ]
 # Bundles CJK fonts with the binary. Disabling this drastically reduces binary size and may reduce
 # RAM usage at the cost of occasional stutters when displaying characters from the CJK font.
 cjk-fonts = []
@@ -40,7 +41,7 @@ nightly = []
 # Presets
 default = [ "cjk-fonts" ]
 linux = [ "mpris", "cjk-fonts" ]
-windows = [ "cjk-fonts" ]
+windows = [ "cjk-fonts", "smtc" ]
 macos = [ "cjk-fonts" ]
 
 codecs-full = [ "chilen_backend/codecs-full" ]
