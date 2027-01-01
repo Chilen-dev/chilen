@@ -9,21 +9,21 @@ Project modules are managed in a
 
 
 ### Building
-You will need to have Rust installed on your system to compile this program. Any toolchain will do.
+On all platforms you need Rust via [rustup](https://rustup.rs/), the default toolchain for your
+architecture, and [CMake](https://cmake.org/), needed to build the bundled libopus.
 
-All platforms need you to have `cmake` installed on your system.
+Individual platforms also need additional tooling.
 
-On Linux, you will also need the development files for `alsa-lib`. They
-usually can be installed as `alsa-lib-devel`.
+#### Linux
+- The development files for `alsa-lib` (usually `alsa-lib-devel`)
 
-On Windows, you need:
-- Rust via [rustup](https://rustup.rs/) — the default MSVC toolchain
-- The Visual Studio Build Tools with the *Desktop development with C++* workload,
-  which provides the linker
-- [CMake](https://cmake.org/), needed to build the bundled libopus
+#### macOS
+- The Xcode Command Line Tools (`xcode-select --install`), which provide the linker and the macOS SDK
 
-The GNU toolchain (`rustup default stable-x86_64-pc-windows-gnu`) also works,
-given a MinGW environment that provides `mingw32-make`.
+#### Windows
+- The Visual Studio Build Tools with the *Desktop development with C++* workload, which provides the linker
+
+---
 
 Consider installing [`just`](https://github.com/casey/just) for running some of
 the development commands. This is entirely optional, though.
