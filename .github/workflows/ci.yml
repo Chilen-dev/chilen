@@ -1,102 +1,152 @@
 name: CI
 
 on: [push, pull_request]
+
+# A newer push to a pull request cancels the older run. Push runs each get a group of their
+# own so they are never queued or cancelled: the release workflow waits for CI on the
+# tagged commit and treats a cancelled run as a failure.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}', github.ref) || format('ci-run-{0}', github.run_id) }}
+  cancel-in-progress: true
+
 env:
   CARGO_TERM_COLOR: always
-  DEPS_APT: libasound2-dev
+  # Incremental artifacts are never reused in CI and only bloat the cached target folder.
+  CARGO_INCREMENTAL: 0
+  # Debug info is most of the target folder's size and link time; CI has no use for it.
+  CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
-  build:
-    name: Check format
+  fmt:
+    name: Format
     runs-on: ubuntu-latest
+    container: redhawk76/rust:stable
     steps:
-    - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+      - run: cargo fmt --all --check
 
-    - run: rustup component add --toolchain nightly rustfmt
-    - run: cargo fmt --all --check
-
-  cargo-deny:
+  deny:
     name: Deny
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v6
-    - uses: EmbarkStudios/cargo-deny-action@v2
+      - uses: actions/checkout@v6
+      - uses: EmbarkStudios/cargo-deny-action@v2
 
-  test:
-    name: Test
+  # Clippy runs once, on stable, with both feature extremes: the code has
+  # `cfg(not(feature = ...))` paths that `--all-features` never sees. Nightly only checks
+  # that the project still builds and tests on the upcoming compiler.
+  linux:
+    name: Linux (${{ matrix.toolchain }})
     runs-on: ubuntu-latest
+    container: redhawk76/rust:${{ matrix.toolchain }}
     strategy:
+      fail-fast: false
       matrix:
-        toolchain: [stable, beta, nightly]
-    steps:
-      - uses: actions/checkout@v6
-      - uses: tpaau/init-pulse@main
-
-      - name: Install alsa
-        run: |
-          sudo apt-get update -y
-          sudo apt install -y "${{ env.DEPS_APT }}"
-
-      - name: Update Rust
-        run: rustup update ${{ matrix.toolchain }} && rustup default ${{ matrix.toolchain }}
-
-      - name: Build the project
-        run: cargo build --verbose
-
-      - name: Run tests with no default features
-        run: cargo test --workspace --no-default-features --verbose
-
-      - name: Run tests with default configuration
-        run: cargo test --workspace --verbose
-
-  clippy:
-    name: Clippy
-    runs-on: ubuntu-latest
+        toolchain: [stable, nightly]
+    env:
+      # The image's CARGO_HOME. Restore and save must list identical paths.
+      CACHE_PATHS: |
+        /usr/local/cargo/registry/index
+        /usr/local/cargo/registry/cache
+        /usr/local/cargo/git/db
+        target
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install alsa
+      # What the image lacks: ALSA headers, cmake for opusic-sys, and zstd so actions/cache
+      # compresses with zstd instead of gzip.
+      - name: Install build dependencies
         run: |
-          sudo apt-get update -y
-          sudo apt install -y "${{ env.DEPS_APT }}"
+          apt-get update
+          apt-get install -y --no-install-recommends libasound2-dev cmake zstd
 
-      - name: Update Rust
-        run: rustup update stable && rustup default stable
+      # The image tags move (stable on each release, nightly weekly), so the key carries the
+      # exact compiler. A new compiler starts a fresh cache instead of restoring unusable
+      # artifacts, which also stops stale dependencies from piling up in the target folder.
+      - name: Compute cache key
+        id: key
+        run: echo "rustc=$(rustc -vV | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - run: rustup component add clippy
+      - name: Restore cache
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.CACHE_PATHS }}
+          key: linux-${{ matrix.toolchain }}-${{ steps.key.outputs.rustc }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml', '.cargo/config.toml') }}
+          restore-keys: linux-${{ matrix.toolchain }}-${{ steps.key.outputs.rustc }}-
 
-      - name: Run clippy with all features
+      - name: Clippy (all features)
+        if: matrix.toolchain == 'stable'
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
 
-      - name: Run clippy with no default features
+      - name: Clippy (no default features)
+        if: matrix.toolchain == 'stable'
         run: cargo clippy --workspace --all-targets --no-default-features -- -D warnings
 
-  clippy-windows:
-    name: Clippy (Windows)
+      - name: Test (no default features)
+        if: matrix.toolchain == 'stable'
+        run: cargo test --workspace --no-default-features --verbose
+
+      - name: Test
+        run: cargo test --workspace --verbose
+
+      # Only pushes to main write the cache, which every branch and pull request can read.
+      # Workspace crates change with every commit, so they are dropped before saving.
+      - name: Prune workspace artifacts
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        run: cargo clean -p chilen -p chilen_widget
+
+      - name: Save cache
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.CACHE_PATHS }}
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+  # The container image is Linux-only, so Windows runs on the hosted runner's toolchain.
+  windows:
+    name: Windows
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      CACHE_PATHS: |
+        ~/.cargo/registry/index
+        ~/.cargo/registry/cache
+        ~/.cargo/git/db
+        target
     steps:
-    - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
 
-    - name: Update Rust
-      run: rustup update stable && rustup default stable
+      - name: Update Rust
+        run: rustup update stable --no-self-update && rustup default stable
 
-    - name: Run clippy with the windows preset
-      run: cargo clippy --workspace --all-targets --features windows -- -D warnings
+      - name: Compute cache key
+        id: key
+        run: echo "rustc=$(rustc -vV | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-  test-windows:
-    name: Test (Windows)
-    runs-on: windows-latest
-    strategy:
-      matrix:
-        toolchain: [stable, beta, nightly]
-    steps:
-    - uses: actions/checkout@v6
+      - name: Restore cache
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.CACHE_PATHS }}
+          key: windows-stable-${{ steps.key.outputs.rustc }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml', '.cargo/config.toml') }}
+          restore-keys: windows-stable-${{ steps.key.outputs.rustc }}-
 
-    - name: Update Rust
-      run: rustup update ${{ matrix.toolchain }} && rustup default ${{ matrix.toolchain }}
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --features windows -- -D warnings
 
-    - name: Build the release binary
-      run: cargo build --release --verbose --features windows
+      - name: Test
+        run: cargo test --workspace --verbose --features windows
 
-    - name: Run tests
-      run: cargo test --workspace --verbose --features windows
+      - name: Prune workspace artifacts
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        run: cargo clean -p chilen -p chilen_widget
+
+      - name: Save cache
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.CACHE_PATHS }}
+          key: ${{ steps.cache.outputs.cache-primary-key }}

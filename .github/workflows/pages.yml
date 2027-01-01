@@ -2,8 +2,14 @@
 name: Deploy static content to Pages
 env:
   CARGO_TERM_COLOR: always
-  DEPS_APT: libasound2-dev
+  CARGO_INCREMENTAL: 0
   RUSTDOCFLAGS: --cfg docsrs
+  # The image's CARGO_HOME. Restore and save must list identical paths.
+  CACHE_PATHS: |
+    /usr/local/cargo/registry/index
+    /usr/local/cargo/registry/cache
+    /usr/local/cargo/git/db
+    target
 
 on:
   # Runs on pushes targeting the default branch
@@ -32,6 +38,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    # docsrs needs nightly rustdoc; the image's default toolchain is nightly.
+    container: redhawk76/rust:nightly
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -39,20 +47,39 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Install alsa
+      # zstd lets actions/cache compress with zstd instead of gzip.
+      - name: Install dependencies
         run: |
-          sudo apt-get update -y
-          sudo apt install -y "${{ env.DEPS_APT }}"
+          apt-get update
+          apt-get install -y --no-install-recommends zstd
 
-      - name: Update Rust
-        run: rustup update ${{ matrix.toolchain }} && rustup default ${{ matrix.toolchain }}
+      - name: Compute cache key
+        id: key
+        run: echo "rustc=$(rustc -vV | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore cache
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.CACHE_PATHS }}
+          key: pages-${{ steps.key.outputs.rustc }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml', '.cargo/config.toml') }}
+          restore-keys: pages-${{ steps.key.outputs.rustc }}-
 
       - name: Generate rustdoc documentation
         run: |
-          cargo +nightly doc --no-deps -p chilen_widget --all-features
+          # The restored cache can carry pages for items that no longer exist.
+          rm -rf target/doc
+          cargo doc --no-deps -p chilen_widget --all-features
           mkdir -p publish/
           cp -r ./site/* ./publish/
           cp -r ./target/doc/* ./publish/
+
+      - name: Save cache
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.CACHE_PATHS }}
+          key: ${{ steps.cache.outputs.cache-primary-key }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
