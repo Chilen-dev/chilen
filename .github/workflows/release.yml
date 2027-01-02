@@ -64,18 +64,18 @@ jobs:
             exit 0
           fi
           command -v jq >/dev/null || { echo "jq is required"; exit 1; }
-          for i in $(seq 1 90); do
+          for i in $(seq 1 270); do
             if ! runs=$(gh run list --commit "$GITHUB_SHA" --workflow CI --event push \
                 --json status,conclusion); then
-              echo "attempt $i: gh query failed; sleeping 30s"
-              sleep 30
+              echo "attempt $i: gh query failed; sleeping 10s"
+              sleep 10
               continue
             fi
             total=$(printf '%s' "$runs" | jq 'length')
             pending=$(printf '%s' "$runs" | jq '[.[] | select(.status != "completed")] | length')
             if [ "$total" -eq 0 ] || [ "$pending" -gt 0 ]; then
-              echo "attempt $i: $total CI run(s), $pending pending; sleeping 30s"
-              sleep 30
+              echo "attempt $i: $total CI run(s), $pending pending; sleeping 10s"
+              sleep 10
               continue
             fi
             bad=$(printf '%s' "$runs" | jq -r '.[] | select(.conclusion != "success") | .conclusion' | head -1)
