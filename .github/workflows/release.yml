@@ -109,7 +109,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y "${{ env.DEPS_APT }}" rpm
+          sudo apt-get install -y "${{ env.DEPS_APT }}" rpm desktop-file-utils file patchelf
 
       - name: Update Rust
         run: rustup update stable && rustup default stable
@@ -127,6 +127,28 @@ jobs:
           ./packaging/build-deb.sh target/release/chilen "$version" "${{ matrix.deb_arch }}" dist/
           ./packaging/build-rpm.sh target/release/chilen "$version" dist/
 
+      - name: Download linuxdeploy
+        run: |
+          curl -fsSL -o linuxdeploy.AppImage \
+            "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-${{ matrix.arch }}.AppImage"
+          chmod +x linuxdeploy.AppImage
+
+      # APPIMAGE_EXTRACT_AND_RUN skips FUSE, NO_STRIP keeps the build from
+      # failing on linuxdeploy's strip step.
+      - name: Build AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+          NO_STRIP: 'true'
+        run: |
+          version=${{ needs.meta.outputs.version }}
+          ./linuxdeploy.AppImage --appdir AppDir \
+            -e target/release/chilen \
+            -d packaging/linux/dev.tpaau.Chilen.desktop \
+            -i packaging/icons/dev.tpaau.Chilen.svg \
+            -o appimage
+          find . -maxdepth 1 -name '*.AppImage' ! -name 'linuxdeploy*' \
+            -exec mv {} "dist/chilen-$version-linux-${{ matrix.arch }}.AppImage" \;
+
       - uses: actions/upload-artifact@v4
         with:
           name: chilen-${{ needs.meta.outputs.version }}-${{ matrix.arch }}.tar.xz
@@ -139,6 +161,10 @@ jobs:
         with:
           name: chilen-${{ needs.meta.outputs.version }}-${{ matrix.arch }}.rpm
           path: dist/*.rpm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chilen-${{ needs.meta.outputs.version }}-${{ matrix.arch }}.AppImage
+          path: dist/*.AppImage
 
   package-windows:
     name: Package Windows (${{ matrix.arch }})
@@ -188,66 +214,6 @@ jobs:
           name: chilen-${{ needs.meta.outputs.version }}-windows-${{ matrix.arch }}.msi
           path: dist/*.msi
 
-  appimage:
-    name: AppImage (${{ matrix.arch }})
-    needs: [meta, package]
-    timeout-minutes: 30
-    strategy:
-      matrix:
-        include:
-          - runner: ubuntu-24.04
-            arch: x86_64
-          - runner: ubuntu-24.04-arm
-            arch: aarch64
-    runs-on: ${{ matrix.runner }}
-    steps:
-      - uses: actions/checkout@v6
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: chilen-${{ needs.meta.outputs.version }}-${{ matrix.arch }}.tar.xz
-          path: packages
-
-      - name: Unpack binary
-        run: |
-          version=${{ needs.meta.outputs.version }}
-          name="chilen-$version-linux-${{ matrix.arch }}"
-          tar -xJf "packages/$name.tar.xz" -C "$RUNNER_TEMP"
-          echo "BIN=$RUNNER_TEMP/$name/bin/chilen" >> "$GITHUB_ENV"
-
-      - name: Install build dependencies
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y desktop-file-utils file patchelf
-
-      - name: Download linuxdeploy
-        run: |
-          curl -fsSL -o linuxdeploy.AppImage \
-            "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-${{ matrix.arch }}.AppImage"
-          chmod +x linuxdeploy.AppImage
-
-      # APPIMAGE_EXTRACT_AND_RUN skips FUSE, NO_STRIP keeps the build from
-      # failing on linuxdeploy's strip step.
-      - name: Build AppImage
-        env:
-          APPIMAGE_EXTRACT_AND_RUN: '1'
-          NO_STRIP: 'true'
-        run: |
-          version=${{ needs.meta.outputs.version }}
-          ./linuxdeploy.AppImage --appdir AppDir \
-            -e "$BIN" \
-            -d packaging/linux/dev.tpaau.Chilen.desktop \
-            -i packaging/icons/dev.tpaau.Chilen.svg \
-            -o appimage
-          mkdir -p dist
-          find . -maxdepth 1 -name '*.AppImage' ! -name 'linuxdeploy*' \
-            -exec mv {} "dist/chilen-$version-linux-${{ matrix.arch }}.AppImage" \;
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: chilen-${{ needs.meta.outputs.version }}-${{ matrix.arch }}.AppImage
-          path: dist/*
-
   flatpak:
     name: Flatpak (${{ matrix.arch }})
     needs: [meta]
@@ -296,7 +262,7 @@ jobs:
 
   release:
     name: Release
-    needs: [meta, package, package-windows, appimage, flatpak, gate]
+    needs: [meta, package, package-windows, flatpak, gate]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
