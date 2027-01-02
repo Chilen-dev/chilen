@@ -35,6 +35,8 @@ winresource = { version = "0.1", default-features = false }
 mpris = [ "chilen_backend/mpris" ]
 now-playing = [ "chilen_backend/now-playing" ]
 smtc = [ "chilen_backend/smtc" ]
+# Enables mimalloc as the process allocator on Windows and macOS.
+mimalloc = [ "chilen_backend/mimalloc" ]
 # Bundles CJK fonts with the binary. Disabling this drastically reduces binary size and may reduce
 # RAM usage at the cost of occasional stutters when displaying characters from the CJK font.
 cjk-fonts = []
@@ -46,8 +48,8 @@ nightly = []
 # Presets
 default = [ "cjk-fonts" ]
 linux = [ "mpris", "cjk-fonts" ]
-windows = [ "cjk-fonts", "smtc" ]
-macos = [ "cjk-fonts", "now-playing" ]
+windows = [ "cjk-fonts", "smtc", "mimalloc" ]
+macos = [ "cjk-fonts", "now-playing", "mimalloc" ]
 
 codecs-full = [ "chilen_backend/codecs-full" ]
 
