@@ -88,7 +88,8 @@ ignore = [
     { id = "RUSTSEC-2026-0441", reason = "Archived repo, Iced dependency" },
     { id = "RUSTSEC-2026-0741", reason = "May be exploited to cause excessive allocation and crashes, Iced dependency" },
     { id = "RUSTSEC-2026-0724", reason = "May be exploited to disrupt the user, Iced dependency" },
-    { id = "RUSTSEC-2026-0740", reason = "May be exploited to cause excessive allocation and crashes, Iced dependency" }
+    { id = "RUSTSEC-2026-0740", reason = "May be exploited to cause excessive allocation and crashes, Iced dependency" },
+    { id = "RUSTSEC-2026-0752", reason = "May cause a deadlock, Iced dependency" }
 ]
 # If this is true, then cargo deny will use the git executable to fetch advisory database.
 # If this is false, then it uses a built-in git library.
