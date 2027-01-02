@@ -2029,7 +2029,7 @@ pub(super) mod internals {
 }
 
 /// The possible status of a [`Scrollable`], and its style machinery, are re-exported
-/// from [`iced_widget::scrollable`]: the app styles scrollables through
+/// from [`iced_widget::scrollable()`]: the app styles scrollables through
 /// `iced_m3::style::scrollable`, which is typed against those exact items, and
 /// `iced::Theme`'s `Catalog` impl lives there too.
 pub use iced_widget::scrollable::{Catalog, Rail, Status, Style, StyleFn};
