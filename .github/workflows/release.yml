@@ -91,7 +91,7 @@ jobs:
 
   package:
     name: Package (${{ matrix.arch }})
-    needs: [meta, gate]
+    needs: [meta]
     timeout-minutes: 30
     strategy:
       matrix:
@@ -142,7 +142,7 @@ jobs:
 
   package-windows:
     name: Package Windows (${{ matrix.arch }})
-    needs: [meta, gate]
+    needs: [meta]
     timeout-minutes: 30
     strategy:
       matrix:
@@ -250,7 +250,7 @@ jobs:
 
   flatpak:
     name: Flatpak (${{ matrix.arch }})
-    needs: [meta, gate]
+    needs: [meta]
     timeout-minutes: 60
     strategy:
       matrix:
@@ -296,7 +296,7 @@ jobs:
 
   release:
     name: Release
-    needs: [meta, package, package-windows, appimage, flatpak]
+    needs: [meta, package, package-windows, appimage, flatpak, gate]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
