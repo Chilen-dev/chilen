@@ -38,8 +38,11 @@ fn main() {
     println!("cargo:rustc-env=APP_VERSION_LINE={version_line}");
 
     // A runtime check, not cfg(windows): build scripts compile for the host, so this must
-    // key off the target being built.
-    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+    // key off the target being built. Only stamp resources when building on Windows itself;
+    // cross-target clippy from Linux has no resource compiler and doesn't need the resource.
+    let target_is_windows = std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows");
+    let host_is_windows = std::env::var("HOST").is_ok_and(|host| host.contains("windows"));
+    if target_is_windows && host_is_windows {
         compile_windows_resources();
     }
 }
