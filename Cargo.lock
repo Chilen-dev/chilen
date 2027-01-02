@@ -489,6 +489,15 @@ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 [[package]]
 name = "bg-atomic-writer"
 version = "0.1.0"
+source = "git+https://github.com/Chilen-dev/backend?branch=optimized-ci#5eb95c988e668c6468b1dd3f676c9450c0e63aa0"
+dependencies = [
+ "atomic-write-file",
+ "log",
+]
+
+[[package]]
+name = "bg-atomic-writer"
+version = "0.1.0"
 source = "git+https://github.com/Chilen-dev/backend#abb1720a33c0d2103e8d19d9e6e2f02eadd457fd"
 dependencies = [
  "atomic-write-file",
@@ -730,7 +739,7 @@ dependencies = [
 name = "chilen"
 version = "1.1.0-nightly"
 dependencies = [
- "bg-atomic-writer",
+ "bg-atomic-writer 0.1.0 (git+https://github.com/Chilen-dev/backend)",
  "chilen_backend",
  "chilen_widget",
  "clap",
@@ -755,10 +764,10 @@ dependencies = [
 [[package]]
 name = "chilen_backend"
 version = "0.1.0"
-source = "git+https://github.com/Chilen-dev/backend#abb1720a33c0d2103e8d19d9e6e2f02eadd457fd"
+source = "git+https://github.com/Chilen-dev/backend?branch=optimized-ci#5eb95c988e668c6468b1dd3f676c9450c0e63aa0"
 dependencies = [
  "atomic-write-file",
- "bg-atomic-writer",
+ "bg-atomic-writer 0.1.0 (git+https://github.com/Chilen-dev/backend?branch=optimized-ci)",
  "block2 0.6.2",
  "icu",
  "image",
