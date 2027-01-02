@@ -218,6 +218,48 @@ jobs:
           name: chilen-${{ needs.meta.outputs.version }}-windows-${{ matrix.arch }}.msi
           path: dist/*.msi
 
+  package-macos:
+    name: Package macOS (${{ matrix.arch }})
+    needs: [meta]
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - runner: macos-26-intel
+            arch: x86_64
+          - runner: macos-26
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Update Rust
+        run: rustup update stable && rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build the project
+        env:
+          NIGHTLY: ${{ needs.meta.outputs.nightly }}
+        run: |
+          features=macos
+          if [ "$NIGHTLY" = "true" ]; then
+            features="$features,nightly"
+          fi
+          cargo build --release --features "$features"
+
+      - name: Build packages
+        run: ./packaging/build-macos.sh target/release/chilen ${{ needs.meta.outputs.version }} ${{ matrix.arch }} dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chilen-${{ needs.meta.outputs.version }}-macos-${{ matrix.arch }}.zip
+          path: dist/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chilen-${{ needs.meta.outputs.version }}-macos-${{ matrix.arch }}.dmg
+          path: dist/*.dmg
+
   flatpak:
     name: Flatpak (${{ matrix.arch }})
     needs: [meta]
@@ -271,7 +313,7 @@ jobs:
 
   release:
     name: Release
-    needs: [meta, package, package-windows, flatpak, gate]
+    needs: [meta, package, package-windows, package-macos, flatpak, gate]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
