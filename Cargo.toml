@@ -13,7 +13,7 @@ serde = { version = "1.0.229", features = [ "derive" ] }
 dirs = "6.0.0"
 iced = { version = "0.14.0", features = [ "advanced", "image" ] }
 iced_widget = { version = "0.14.2" }
-chilen_backend = { git = "https://github.com/Chilen-dev/backend" }
+chilen_backend = { git = "https://github.com/Chilen-dev/backend", default-features = false }
 bg-atomic-writer = { git = "https://github.com/Chilen-dev/backend" }
 chilen_widget = { path = "chilen_widget" }
 iced_m3 = { git = "https://github.com/ColdMaterial/iced_md3", branch = "14.0", features = [ "advanced", "pub-internal-const" ] }
@@ -37,6 +37,7 @@ now-playing = [ "chilen_backend/now-playing" ]
 smtc = [ "chilen_backend/smtc" ]
 # Enables mimalloc as the process allocator on Windows and macOS.
 mimalloc = [ "chilen_backend/mimalloc" ]
+codecs-standard = [ "chilen_backend/codecs-standard" ]
 # Bundles CJK fonts with the binary. Disabling this drastically reduces binary size and may reduce
 # RAM usage at the cost of occasional stutters when displaying characters from the CJK font.
 cjk-fonts = []
@@ -46,10 +47,10 @@ dev-opts = []
 nightly = []
 
 # Presets
-default = [ "cjk-fonts" ]
-linux = [ "mpris", "cjk-fonts" ]
-windows = [ "cjk-fonts", "smtc", "mimalloc" ]
-macos = [ "cjk-fonts", "now-playing", "mimalloc" ]
+default = [ "cjk-fonts", "codecs-standard", "mimalloc" ]
+linux = [ "mpris", "cjk-fonts", "codecs-standard" ]
+windows = [ "cjk-fonts", "smtc", "codecs-standard", "mimalloc" ]
+macos = [ "cjk-fonts", "now-playing", "codecs-standard", "mimalloc" ]
 
 codecs-full = [ "chilen_backend/codecs-full" ]
 

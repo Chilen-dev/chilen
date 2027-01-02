@@ -47,7 +47,7 @@ jobs:
 
       - name: Run tests with no default features
         if: matrix.toolchain == 'stable'
-        run: cargo test --workspace --no-default-features --verbose
+        run: cargo test --workspace --no-default-features --features codecs-standard --verbose
 
       - name: Run tests with default configuration
         run: cargo test --workspace --verbose
@@ -80,12 +80,12 @@ jobs:
         run: cargo clippy --workspace --all-targets --no-default-features -- -D warnings
 
       # clippy only type-checks, so the Windows and macOS targets can be checked from Linux without
-      # a linker or platform SDK.
+      # a linker or platform SDK. mimalloc is omitted: its C code needs the target's compiler/SDK.
       - name: Run clippy for Windows
-        run: cargo clippy --workspace --all-targets --features windows --target x86_64-pc-windows-msvc -- -D warnings
+        run: cargo clippy --workspace --all-targets --no-default-features --features cjk-fonts,smtc,codecs-standard --target x86_64-pc-windows-msvc -- -D warnings
 
       - name: Run clippy for macOS
-        run: cargo clippy --workspace --all-targets --features macos --target aarch64-apple-darwin -- -D warnings
+        run: cargo clippy --workspace --all-targets --no-default-features --features cjk-fonts,now-playing,codecs-standard --target aarch64-apple-darwin -- -D warnings
 
   test-windows:
     name: Test (Windows)
