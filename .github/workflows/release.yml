@@ -114,6 +114,8 @@ jobs:
       - name: Update Rust
         run: rustup update stable && rustup default stable
 
+      - uses: Swatinem/rust-cache@v2
+
       - name: Build the project
         run: |
           features=linux
@@ -183,6 +185,8 @@ jobs:
 
       - name: Update Rust
         run: rustup update stable && rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
 
       # Self-contained executables: statically linked CRT, so the zip and installer have
       # no runtime prerequisite. This step runs in PowerShell on Windows runners.
