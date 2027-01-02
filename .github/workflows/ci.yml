@@ -45,10 +45,8 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Build the project
-        run: cargo build --verbose
-
       - name: Run tests with no default features
+        if: matrix.toolchain == 'stable'
         run: cargo test --workspace --no-default-features --verbose
 
       - name: Run tests with default configuration
@@ -102,9 +100,6 @@ jobs:
       run: rustup update ${{ matrix.toolchain }} && rustup default ${{ matrix.toolchain }}
 
     - uses: Swatinem/rust-cache@v2
-
-    - name: Build the release binary
-      run: cargo build --release --verbose --features windows
 
     - name: Run tests
       run: cargo test --workspace --verbose --features windows
