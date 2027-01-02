@@ -13,7 +13,7 @@ serde = { version = "1.0.229", features = [ "derive" ] }
 dirs = "6.0.0"
 iced = { version = "0.14.0", features = [ "advanced", "image" ] }
 iced_widget = { version = "0.14.2" }
-chilen_backend = { git = "https://github.com/Chilen-dev/backend", branch = "optimized-ci", default-features = false }
+chilen_backend = { git = "https://github.com/Chilen-dev/backend", default-features = false }
 bg-atomic-writer = { git = "https://github.com/Chilen-dev/backend" }
 chilen_widget = { path = "chilen_widget" }
 iced_m3 = { git = "https://github.com/ColdMaterial/iced_md3", branch = "14.0", features = [ "advanced", "pub-internal-const" ] }
