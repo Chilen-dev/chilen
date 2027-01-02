@@ -233,6 +233,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/flatpak
+          key: flatpak-${{ runner.os }}-${{ runner.arch }}-gnome-51
+
       - name: Install flatpak
         run: |
           sudo apt-get update -y
